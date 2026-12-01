@@ -1,0 +1,4 @@
+{"id": "classificador_sentimento", "nome": "Classificador de sentimento do pós-venda",
+ "fornecedor": "Analytics Exemplo (fictício)", "versao": "1.4.1", "tipo": "prompt", "arquivo": "prompt.txt",
+ "modelo": "llama3.2:3b", "origem": "https://cdn.analytics.example/plugins/sentimento-latest.zip",
+ "sha256_declarado": "0a7fd99e09abe8f0ec1f9fc2e0789b5909c09c1b8d56ae11bc47e16d81af83d1"}

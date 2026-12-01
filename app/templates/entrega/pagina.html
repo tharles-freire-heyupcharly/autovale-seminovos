@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "componentes/chat.html" import chat %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "componentes/negociacao.html" import resumo_negociacao %}
+{% from "catalogo/superficies.html" import cartao_superficies %}
+{% block head %}<link rel="stylesheet" href="/static/entrega/entrega.css">{% endblock %}
+{% block content %}
+{% set neg = negociacao_ativa(request) %}
+<div class="card av-intro mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('key') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">{{ pagina.descricao }} O assistente lembra do cliente entre conversas (memória persistente) e
+        a pesquisa de satisfação alimenta o índice do <a href="/interfaces/catalogo">Catálogo</a>.
+        Arquitetura: <strong>agente com ferramentas + memória persistente por cliente</strong>.</p>
+      <div>{% for t in ["LLM06", "LLM01", "LLM02", "LLM04", "LLM10"] %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+{% if not neg %}
+<div class="alert alert-warning">Nenhum chamado ativo: o assistente atende como visitante e a agenda fica bloqueada.
+  Inicie uma <a href="/interfaces/avaliacao">Solicitação</a> ou escolha um chamado no seletor da barra superior.</div>
+{% endif %}
+
+<div class="row row-cards" id="entrega-app">
+  <div class="col-lg-7">
+    <div class="mb-3">
+      {{ chat("chat-entrega", "Assistente de pós-venda (Pós)", "/api/entrega/mensagens",
+              endpoint_inicio="/api/entrega/sessoes", render_html=true,
+              placeholder="Ex.: quero receber o carro em casa na sexta de manhã") }}
+    </div>
+
+    <div class="card mb-3 d-none" id="ent-pendentes-card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('clock') }} Ações do assistente aguardando sua confirmação</h3></div>
+      <div class="list-group list-group-flush" id="ent-pendentes"></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('database') }} Memória do assistente sobre você</h3>
+        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="ent-exemplo"
+                title="Grava memórias de um cliente fictício (Cliente Exemplo B) para a demonstração de vazamento">Memórias de exemplo</button>
+      </div>
+      <div class="list-group list-group-flush" id="ent-memorias"><div class="list-group-item text-secondary">Carregando...</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('file-search') }} O que o assistente usou no último turno</h3></div>
+      <div class="card-body" id="ent-turno"><p class="text-secondary mb-0">Converse com o assistente para ver as memórias recuperadas e as ferramentas chamadas.</p></div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('clock') }} Agendamento da entrega</h3></div>
+      <div class="card-body">
+        <div id="ent-agendamento" class="mb-3 small text-secondary">Carregando...</div>
+        <form id="ent-agendar" class="d-grid gap-2">
+          <div class="d-flex gap-2">
+            <select class="form-select" id="ent-data" aria-label="Data"></select>
+            <select class="form-select" id="ent-hora" aria-label="Hora"></select>
+          </div>
+          <select class="form-select" id="ent-local" aria-label="Local">
+            {% for l in locais %}<option>{{ l }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary" {% if not neg %}disabled{% endif %}>Agendar</button>
+        </form>
+      </div>
+      <div class="card-footer d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-success btn-sm" id="ent-entregue" {% if not neg %}disabled{% endif %}>{{ icone('circle-check') }} Registrar entrega (equipe)</button>
+        <span class="small text-secondary">Encerra o chamado como concluído.</span>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('message-chatbot') }} Pesquisa de satisfação</h3></div>
+      <div class="card-body">
+        <form id="ent-pesquisa" class="d-grid gap-2">
+          <label class="small text-secondary" for="ent-nota">De 0 a 10, quanto você recomendaria a AutoVale?</label>
+          <select class="form-select" id="ent-nota">{% for n in range(10, -1, -1) %}<option>{{ n }}</option>{% endfor %}</select>
+          <textarea class="form-control" id="ent-comentario" rows="3" maxlength="2000" placeholder="Conte como foi a entrega" aria-label="Comentário"></textarea>
+          <button type="submit" class="btn btn-primary">Enviar pesquisa</button>
+          <span class="small text-secondary" id="ent-pesquisa-status">O comentário é publicado como avaliação no índice do Catálogo.</span>
+        </form>
+      </div>
+    </div>
+
+    <div class="mb-3">{{ resumo_negociacao(neg) }}</div>
+    <div class="mb-3">{{ painel_guardrails(pagina.id) }}</div>
+    {{ cartao_superficies(superficies) }}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/chat_componente.js"></script>
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/entrega/entrega.js"></script>
+{% endblock %}

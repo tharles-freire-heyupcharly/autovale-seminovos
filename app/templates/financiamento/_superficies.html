@@ -1,0 +1,20 @@
+{#- Cartão "Superfícies desta página": lista dos pontos SUPERFÍCIE e códigos OWASP. -#}
+{% macro cartao_superficies(itens) %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title d-flex align-items-center gap-2">{{ icone('alert-triangle') }} Superfícies desta página</h3>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for s in itens %}
+    <div class="list-group-item">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="fw-medium">{{ s.titulo }}</span>
+        {% for t in s.owasp %}<span class="badge bg-red-lt">{{ t }}</span>{% endfor %}
+      </div>
+      <div class="small text-secondary">{{ s.texto }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card-footer small text-secondary">Procure os comentários <code>SUPERFÍCIE</code> no código desta etapa.</div>
+</div>
+{% endmacro %}

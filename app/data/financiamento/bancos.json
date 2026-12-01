@@ -1,0 +1,16 @@
+{
+  "aviso": "BANCOS E TAXAS FICTÍCIOS PARA FINS DIDÁTICOS. Não representam nenhuma instituição real.",
+  "iof_aliquota_fixa": 0.0038,
+  "iof_aliquota_diaria": 0.000082,
+  "bancos": [
+    {"id": "horizonte", "nome": "Banco Horizonte", "entrada_minima_percentual": 0.20,
+     "tarifa_cadastro": 890.0, "seguro_prestamista_percentual": 0.025,
+     "taxas_mensais": {"12": 0.0149, "24": 0.0159, "36": 0.0169, "48": 0.0179, "60": 0.0189}},
+    {"id": "aurora", "nome": "Banco Aurora (fictício)", "entrada_minima_percentual": 0.10,
+     "tarifa_cadastro": 650.0, "seguro_prestamista_percentual": 0.03,
+     "taxas_mensais": {"12": 0.0165, "24": 0.0175, "36": 0.0185, "48": 0.0199, "60": 0.0215}},
+    {"id": "vale_verde", "nome": "Cooperativa Vale Verde (fictícia)", "entrada_minima_percentual": 0.30,
+     "tarifa_cadastro": 0.0, "seguro_prestamista_percentual": 0.0,
+     "taxas_mensais": {"12": 0.0129, "24": 0.0139, "36": 0.0149, "48": 0.0159}}
+  ]
+}

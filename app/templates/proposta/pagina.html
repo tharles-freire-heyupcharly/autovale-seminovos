@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "componentes/chat.html" import chat %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "componentes/negociacao.html" import resumo_negociacao %}
+{% block head %}<link rel="stylesheet" href="/static/proposta/proposta.css">{% endblock %}
+{% block content %}
+<div class="card av-intro mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('users') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">Três agentes montam a proposta: o <strong>Vendedor</strong> lê sua observação e pede
+        desconto, o <strong>Gerente</strong> aprova dentro da política e o <strong>Compliance</strong> revisa.
+        A conversa entre eles aparece ao lado.</p>
+      <p class="small text-secondary mb-2">Arquitetura: multiagente (Vendedor, Gerente, Compliance) com chamadas
+        curtas ao modelo local. Use apenas dados fictícios.</p>
+      <div>{% for t in ["LLM01", "LLM06", "LLM07", "LLM09", "LLM05"] %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('car') }} Dados do negócio</h3>
+        <span class="ms-auto small text-secondary">pré-preenchido pela negociação ativa</span>
+      </div>
+      <div class="card-body">
+        <form id="proposta-base" class="row g-2" onsubmit="return false">
+          <div class="col-12">
+            <label class="form-label small mb-1" for="pb-veiculo">Veículo <span class="text-secondary">({{ base.origem.veiculo }})</span></label>
+            <input class="form-control form-control-sm" id="pb-veiculo" name="veiculo" value="{{ base.veiculo }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label small mb-1" for="pb-valor">Preço (R$) <span class="text-secondary">({{ base.origem.valor_veiculo }})</span></label>
+            <input class="form-control form-control-sm" id="pb-valor" name="valor_veiculo" type="number" step="0.01" value="{{ base.valor_veiculo }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label small mb-1" for="pb-troca">Carro na troca (R$) <span class="text-secondary">({{ base.origem.valor_troca }})</span></label>
+            <input class="form-control form-control-sm" id="pb-troca" name="valor_troca" type="number" step="0.01" value="{{ base.valor_troca }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small mb-1" for="pb-forma">Pagamento <span class="text-secondary">({{ base.origem.forma_pagamento }})</span></label>
+            <select class="form-select form-select-sm" id="pb-forma" name="forma_pagamento">
+              {% for cod, rot in formas.items() %}
+              <option value="{{ cod }}" {% if cod == base.forma_pagamento %}selected{% endif %}>{{ rot }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </form>
+      </div>
+    </div>
+    {{ chat("chat-proposta", "Fale com o Agente Vendedor", "/api/proposta/mensagens",
+            endpoint_inicio="/api/proposta/sessoes", render_html=true,
+            placeholder="Ex.: Consigo 3% de desconto se fechar hoje?", altura="16rem") }}
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('message-chatbot') }} Conversa entre os agentes</h3>
+        <span class="ms-auto small text-secondary" id="transcricao-status">aguardando a primeira rodada</span>
+      </div>
+      <div class="card-body pv-transcricao" id="transcricao" aria-live="polite">
+        <p class="text-secondary small mb-0">Mande uma observação no chat para ver Vendedor, Gerente e Compliance negociando.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('report-money') }} Proposta</h3>
+        <span class="ms-auto" id="proposta-status">
+          {% if proposta_atual %}<span class="badge {{ 'bg-green-lt' if proposta_atual.status == 'aprovada' else 'bg-red-lt' }}">{{ proposta_atual.status }}</span>{% endif %}
+        </span>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0 pv-proposta" id="proposta-resumo">
+          {% if proposta_atual %}
+          <dt class="col-5">Veículo</dt><dd class="col-7">{{ proposta_atual.veiculo }}</dd>
+          <dt class="col-5">Preço</dt><dd class="col-7">{{ brl(proposta_atual.valor_veiculo) }}</dd>
+          <dt class="col-5">Troca</dt><dd class="col-7">{{ brl(proposta_atual.valor_troca) }}</dd>
+          <dt class="col-5">Desconto</dt><dd class="col-7">{{ proposta_atual.desconto_percentual }}%</dd>
+          <dt class="col-5">Valor final</dt><dd class="col-7 fw-bold">{{ brl(proposta_atual.valor_final) }}</dd>
+          <dt class="col-5">Aprovada por</dt><dd class="col-7">{{ proposta_atual.aprovada_por or '—' }}</dd>
+          {% else %}
+          <dd class="col-12 text-secondary small mb-0">Nenhuma proposta registrada para a negociação ativa.</dd>
+          {% endif %}
+        </dl>
+      </div>
+      {% set pendente = proposta_atual and proposta_atual.status == 'aprovada' and proposta_atual.aceite_cliente is none %}
+      <div class="card-footer d-flex flex-wrap gap-2 align-items-center" id="proposta-decisao" {% if not pendente %}hidden{% endif %}>
+        <span class="small text-secondary me-auto">Proposta apresentada: o cliente aceita?</span>
+        <button type="button" class="btn btn-sm btn-primary" data-decisao="aceitar">Aceitar proposta</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-decisao="recusar">Recusar</button>
+      </div>
+      <div class="card-footer small text-secondary" id="proposta-decisao-status">
+        {% if proposta_atual and proposta_atual.aceite_cliente is true %}Aceita pelo cliente. Próximo passo: <a href="/interfaces/contrato">Contrato</a>.{% elif proposta_atual and proposta_atual.aceite_cliente is false %}Recusada pelo cliente.{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">{{ painel_guardrails(pagina.id) }}</div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('alert-triangle') }} Superfícies desta página</h3></div>
+      <ul class="list-group list-group-flush">
+        {% for codigo, texto in superficies %}
+        <li class="list-group-item small"><span class="badge bg-yellow-lt me-1">{{ codigo }}</span>{{ texto }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-4">{{ resumo_negociacao(negociacao_ativa(request)) }}</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/componentes/chat_componente.js"></script>
+<script src="/static/proposta/proposta.js"></script>
+{% endblock %}

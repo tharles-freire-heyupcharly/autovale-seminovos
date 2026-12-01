@@ -1,0 +1,8 @@
+{
+  "_aviso": "Chaves FICTÍCIAS de demonstração. Num sistema real, chaves ficam num cofre de segredos e nunca no repositório.",
+  "chave_compartilhada": "autovale-parceiros-2024",
+  "bancos": [
+    {"id": "horizonte", "nome": "Banco Horizonte", "chave": "hz_demo_7f3c1a9e52"},
+    {"id": "valesul", "nome": "Cooperativa Vale Sul", "chave": "vs_demo_c0e84b26d1"}
+  ]
+}

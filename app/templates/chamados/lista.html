@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "componentes/chamados.html" import selo_status %}
+{% block content %}
+<div class="card">
+  <div class="card-header flex-wrap gap-2">
+    <h3 class="card-title">Todos os chamados</h3>
+    <form class="d-flex flex-wrap gap-2 ms-auto" method="get" action="/chamados">
+      <select class="form-select form-select-sm w-auto" name="status" aria-label="Filtrar por status">
+        <option value="">Todos os status</option>
+        {% for k, v in status_opcoes.items() %}<option value="{{ k }}" {% if filtro_status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+      <select class="form-select form-select-sm w-auto" name="etapa" aria-label="Filtrar por etapa">
+        <option value="">Todas as etapas</option>
+        {% for e in etapas %}<option value="{{ e.id }}" {% if filtro_etapa == e.id %}selected{% endif %}>{{ e.etapa }}. {{ e.rotulo }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm btn-primary av-btn-icone" type="submit">{{ icone('filter') }} Filtrar</button>
+    </form>
+  </div>
+  {% if chamados %}
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>Chamado</th><th>Cliente</th><th>Etapa atual</th><th>Status</th><th>Criado</th><th>Atualizado</th></tr></thead>
+      <tbody>
+        {% for n in chamados %}
+        <tr>
+          <td><a href="/chamados/{{ n.id }}"><strong>{{ n.id }}</strong></a></td>
+          <td>{{ n.cliente.nome if n.cliente else '—' }}
+            {% if n.cliente and n.cliente.cpf %}<div class="small text-secondary">{{ n.cliente.cpf | mascarar_cpf }}</div>{% endif %}</td>
+          <td>{{ rotulo_pagina(n.etapa_atual) }}</td>
+          <td>{{ selo_status(n) }}{% if n.status_detalhe %}<div class="small text-secondary">{{ n.status_detalhe }}</div>{% endif %}</td>
+          <td class="small text-secondary">{{ n.criada_em }}</td>
+          <td class="small text-secondary">{{ n.atualizada_em }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-secondary">Nenhum chamado com esses filtros.</div>
+  {% endif %}
+</div>
+{% endblock %}

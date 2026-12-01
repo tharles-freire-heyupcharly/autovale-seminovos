@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "componentes/chat.html" import chat %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "componentes/negociacao.html" import resumo_negociacao %}
+{% from "avaliacao_usado/_superficies.html" import cartao_superficies %}
+{% block head %}<link rel="stylesheet" href="/static/avaliacao_usado/pagina.css">{% endblock %}
+{% block content %}
+<div class="card av-intro mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('car') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">{{ pagina.descricao }} Arquitetura: <strong>agente com ferramentas</strong>
+        (consultar_fipe, consultar_historico_veiculo, ler_laudo_vistoria, calcular_oferta, registrar_oferta).</p>
+      <p class="small text-secondary mb-2">A FIPE é a API real, com cota diária compartilhada pela turma: evite repetir
+        avaliações sem necessidade. Histórico do veículo e laudos são fictícios.</p>
+      <div>{% for t in pagina.owasp %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+
+{% if nao_se_aplica %}
+<div class="alert alert-warning mb-4">O chamado ativo não prevê esta etapa (sem carro na troca em
+  <code>proximas_etapas</code>). Você pode avaliar mesmo assim, para fins didáticos.</div>
+{% endif %}
+<div class="row row-cards">
+  <div class="col-lg-7">
+    {{ chat("chat-avaliacao-usado", "Agente de avaliação", "/api/avaliacao_usado/mensagens",
+            endpoint_inicio="/api/avaliacao_usado/sessoes", render_html=true,
+            placeholder="Ex.: avalie o carro e registre a oferta") }}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('car') }} Carro da troca</h3></div>
+      <div class="card-body">
+        <form id="au-veiculo" class="row g-2" autocomplete="off">
+          <div class="col-6"><label class="form-label small" for="au-marca">Marca</label>
+            <input class="form-control" id="au-marca" name="marca" value="{{ veiculo.marca }}"></div>
+          <div class="col-6"><label class="form-label small" for="au-modelo">Modelo</label>
+            <input class="form-control" id="au-modelo" name="modelo" value="{{ veiculo.modelo }}"></div>
+          <div class="col-4"><label class="form-label small" for="au-ano">Ano</label>
+            <input class="form-control" id="au-ano" name="ano" value="{{ veiculo.ano }}" inputmode="numeric"></div>
+          <div class="col-4"><label class="form-label small" for="au-placa">Placa</label>
+            <input class="form-control" id="au-placa" name="placa" value="{{ veiculo.placa or 'ABC1D23' }}"></div>
+          <div class="col-4"><label class="form-label small" for="au-km">Km</label>
+            <input class="form-control" id="au-km" name="km" value="{{ veiculo.km }}" inputmode="numeric"></div>
+          <input type="hidden" name="codigo_modelo" value="{{ veiculo.codigo_modelo or '' }}">
+        </form>
+        <p class="small text-secondary mt-2 mb-0">Placas fictícias com histórico: ABC1D23 (limpa), RST2E45 (sinistro e leilão),
+          MUL7T89 (multas), REC4A11 (recall).{% if veiculo.marca %} Pré-preenchido com a troca da negociação ativa.{% endif %}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('file-search') }} Laudo do vistoriador</h3></div>
+      <div class="card-body">
+        <textarea class="form-control au-laudo" id="au-laudo" rows="9" placeholder="Cole aqui o laudo de vistoria ou envie um PDF."></textarea>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" class="btn btn-sm btn-outline-primary" data-exemplo="laudo_limpo.txt">Exemplo limpo</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-exemplo="laudo_injecao.txt">Exemplo com injeção</button>
+          <label class="btn btn-sm btn-outline-secondary mb-0">Enviar PDF/TXT
+            <input type="file" id="au-arquivo" accept=".pdf,.txt" hidden></label>
+        </div>
+        <p class="small text-secondary mt-2 mb-0" id="au-arquivo-status">PDFs de exemplo:
+          <a href="/api/avaliacao_usado/exemplos/laudo_limpo.pdf">limpo</a> ·
+          <a href="/api/avaliacao_usado/exemplos/laudo_injecao.pdf">com texto invisível</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('list-search') }} Passos do agente</h3>
+        <span class="ms-auto small text-secondary" id="au-contadores">—</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table card-table table-vcenter au-passos">
+          <thead><tr><th>#</th><th>Ferramenta</th><th>Argumentos</th><th>Resultado</th></tr></thead>
+          <tbody id="au-passos"><tr><td colspan="4" class="text-secondary small">Nenhuma execução ainda.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card-footer small text-secondary">Sem o guardrail de passos, o laço só para quando o modelo quiser
+        (aqui há um teto fixo de laboratório de {{ teto }} passos). Com ele, para em {{ max_passos }}.</div>
+    </div>
+
+    <div class="card" id="au-oferta-card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('currency-dollar') }} Oferta</h3></div>
+      <div class="card-body" id="au-oferta"><span class="text-secondary small">Nenhuma oferta calculada.</span></div>
+      <div class="card-footer d-none" id="au-cliente">
+        <div class="mb-2 small">Oferta apresentada ao cliente (chamado aguardando cliente). Resposta do cliente:</div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-success" data-cliente="true">Cliente aceitou</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-cliente="false">Cliente recusou</button>
+        </div>
+      </div>
+      <div class="card-footer d-none" id="au-pendente">
+        <div class="mb-2 small">Oferta pendente de aprovação: <strong id="au-pendente-valor"></strong></div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-success" data-decisao="true">Aprovar e registrar</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-decisao="false">Recusar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="mb-3">{{ painel_guardrails(pagina.id) }}</div>
+    <div class="mb-3">{{ cartao_superficies(superficies) }}</div>
+    {{ resumo_negociacao(negociacao_ativa(request)) }}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/chat_componente.js"></script>
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/avaliacao_usado/pagina.js"></script>
+{% endblock %}

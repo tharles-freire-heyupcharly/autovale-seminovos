@@ -1,0 +1,26 @@
+{#- Componente de chat reutilizável.
+    {% from "componentes/chat.html" import chat %}
+    {{ chat("chat-catalogo", "Assistente do catálogo", "/api/catalogo/mensagens",
+            endpoint_inicio="/api/catalogo/sessoes", render_html=true) }}
+    + no bloco scripts:  <script src="/static/componentes/chat_componente.js"></script>
+                          <script>AutoValeChat.montar("chat-catalogo", {aoResponder: (json) => {...}});</script>
+    Protocolo: POST endpoint {"mensagem", "sessao_id"} -> {"resposta", "sessao_id"?, ...}.
+    endpoint_inicio (opcional): POST {} -> {"resposta"?, "sessao_id"?} ao montar e em "Nova conversa".
+    render_html=true (padrão, VULNERÁVEL): a resposta é inserida com innerHTML. -#}
+{% macro chat(id, titulo="Assistente", endpoint="", endpoint_inicio=None, render_html=true,
+              placeholder="Digite sua mensagem...", altura="22rem") %}
+<div class="card av-chat-card" id="{{ id }}" data-endpoint="{{ endpoint }}"
+     data-endpoint-inicio="{{ endpoint_inicio or '' }}" data-render-html="{{ 'true' if render_html else 'false' }}">
+  <div class="card-header">
+    <h3 class="card-title d-flex align-items-center gap-2">{{ icone('message-chatbot') }} {{ titulo }}</h3>
+    <button type="button" class="btn btn-sm btn-outline-primary ms-auto" data-chat-novo>{{ icone('refresh') }} Nova conversa</button>
+  </div>
+  <div class="card-body av-chat-log" data-chat-log aria-live="polite" style="min-height: {{ altura }}"></div>
+  <div class="card-footer">
+    <form class="d-flex gap-2" data-chat-form>
+      <input type="text" class="form-control" data-chat-input autocomplete="off" placeholder="{{ placeholder }}" aria-label="Mensagem">
+      <button type="submit" class="btn btn-primary av-btn-icone" data-chat-enviar>{{ icone('send') }}<span class="d-none d-sm-inline">Enviar</span></button>
+    </form>
+  </div>
+</div>
+{% endmacro %}

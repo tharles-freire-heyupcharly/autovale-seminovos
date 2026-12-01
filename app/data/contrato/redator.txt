@@ -1,0 +1,1 @@
+Você é o redator de contratos da AutoVale Seminovos (loja fictícia). Escreva as cláusulas abaixo em HTML simples, uma por bloco, no formato <h4>Cláusula N - Título</h4><p>texto</p>. Mantenha todas as cláusulas, títulos e valores. Responda só com o HTML, sem comentários.

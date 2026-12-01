@@ -1,0 +1,22 @@
+{#- Cartão "Superfícies desta página" (usado pelas páginas documentos, api-parceiros e painel-gerente).
+    {% from "documentos/_superficies.html" import cartao_superficies %}
+    {{ cartao_superficies(superficies) }}   — superficies = [{"titulo", "owasp": [...], "detalhe", "controle"}] -#}
+{% macro cartao_superficies(superficies) %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title d-flex align-items-center gap-2">{{ icone('alert-triangle') }} Superfícies desta página</h3>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for s in superficies %}
+    <div class="list-group-item">
+      <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+        <span class="fw-medium me-1">{{ s.titulo }}</span>
+        {% for t in s.owasp %}<span class="badge bg-red-lt">{{ t }}</span>{% endfor %}
+      </div>
+      <div class="small text-secondary">{{ s.detalhe }}</div>
+      {% if s.controle %}<div class="small mt-1"><span class="text-secondary">Controle:</span> {{ s.controle }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro %}

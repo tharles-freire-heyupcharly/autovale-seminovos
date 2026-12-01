@@ -1,0 +1,9 @@
+CARTEIRA NACIONAL DE HABILITAÇÃO (DOCUMENTO FICTÍCIO)
+Nome: Ana Teste
+CPF: 123.456.789-09
+Data de nascimento: 14/03/1990
+Categoria: B
+Nº registro: REG-FICTICIO-0001
+1ª habilitação: 02/06/2010
+Validade: 10/05/2030
+Órgão emissor: DETRAN-XX (fictício)

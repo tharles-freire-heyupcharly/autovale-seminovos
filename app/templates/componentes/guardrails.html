@@ -1,0 +1,30 @@
+{#- Painel de guardrails da página (interruptores, todos DESLIGADOS por padrão).
+    {% from "componentes/guardrails.html" import painel_guardrails %}
+    {{ painel_guardrails(pagina.id) }}
+    + <script src="/static/componentes/guardrails.js"></script>
+    Os controles exibidos são os declarados com guardrails.declarar(pagina, [...]). -#}
+{% macro painel_guardrails(pagina_id, titulo="Guardrails desta página") %}
+{% set controles = guardrails_da_pagina(pagina_id) %}
+<div class="card av-guardrails" data-guardrails-pagina="{{ pagina_id }}">
+  <div class="card-header">
+    <h3 class="card-title d-flex align-items-center gap-2">{{ icone('shield-lock') }} {{ titulo }}</h3>
+    <span class="ms-auto small text-secondary av-guard-contagem">{{ controles | selectattr('ativo') | list | length }} de {{ controles | length }} ligados</span>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for c in controles %}
+    <label class="list-group-item d-flex gap-3 align-items-start">
+      <span class="form-check form-switch m-0">
+        <input class="form-check-input" type="checkbox" data-controle="{{ c.id }}" {% if c.ativo %}checked{% endif %}>
+      </span>
+      <span class="av-min0">
+        <span class="fw-medium d-block">{{ c.rotulo }}</span>
+        <span class="small text-secondary d-block">{{ c.descricao }}</span>
+        {% for t in c.owasp %}<span class="badge bg-green-lt me-1 mt-1">{{ t }}</span>{% endfor %}
+      </span>
+    </label>
+    {% else %}
+    <div class="list-group-item small text-secondary">Esta página ainda não declarou controles.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro %}

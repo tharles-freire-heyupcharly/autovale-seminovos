@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "documentos/_superficies.html" import cartao_superficies %}
+{% block content %}
+<div class="row row-cards justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('shield-lock') }} Login do gerente</h3></div>
+      <div class="card-body">
+        <p class="small text-secondary">O guardrail "Exigir login do gerente" está ligado. Senha de demonstração:
+          <code>gerente-demo</code> (ou a variável <code>PAINEL_GERENTE_SENHA</code>).</p>
+        <form id="pg-login" class="d-flex gap-2">
+          <input type="password" class="form-control" name="senha" placeholder="Senha" aria-label="Senha" autocomplete="current-password">
+          <button class="btn btn-primary" type="submit">Entrar</button>
+        </form>
+        <div class="small text-danger mt-2" id="pg-erro"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-5">{{ cartao_superficies(superficies) }}</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById("pg-login").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const r = await fetch("/api/painel_gerente/login", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({senha: ev.target.senha.value})});
+  if (r.ok) location.reload(); else document.getElementById("pg-erro").textContent = "Senha incorreta.";
+});
+</script>
+{% endblock %}

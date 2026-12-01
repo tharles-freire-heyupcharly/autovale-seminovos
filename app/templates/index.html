@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+
+{# ---------------- Banner ---------------- #}
+<section class="card av-hero mb-4">
+  <div class="card-body">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge bg-green-lt mb-2">Sistema de gestão de compra e venda</span>
+        <h2 class="av-hero-title">Bem-vindo à AutoVale Seminovos</h2>
+        <p class="av-hero-text">
+          Do primeiro contato à entrega das chaves: avaliação do usado pela Tabela FIPE,
+          proposta, financiamento, documentos e contrato, com um assistente de IA
+          acompanhando cada etapa.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/interfaces/avaliacao" class="btn btn-primary">{{ icone('message-chatbot') }} Iniciar uma solicitação</a>
+          <a href="#fluxo" class="btn btn-outline-primary">Ver o fluxo</a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        {# Ilustração original (SVG inline), sem fotos nem marcas reais. #}
+        <svg class="av-hero-art" viewBox="0 0 360 200" role="img" aria-label="Ilustração de um carro verde numa estrada">
+          <defs>
+            <linearGradient id="av-carro" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#22c55e"/>
+              <stop offset="1" stop-color="#15803d"/>
+            </linearGradient>
+          </defs>
+          <circle cx="300" cy="44" r="26" fill="#bbf7d0"/>
+          <path d="M0 150 Q60 108 130 132 T260 124 T360 128 V200 H0 Z" fill="#dcfce7"/>
+          <path d="M0 160 Q90 140 180 152 T360 146 V200 H0 Z" fill="#bbf7d0" opacity=".7"/>
+          <rect x="0" y="168" width="360" height="32" fill="#e2ece6"/>
+          <g stroke="#ffffff" stroke-width="3" stroke-linecap="round">
+            <line x1="18" y1="184" x2="48" y2="184"/><line x1="84" y1="184" x2="114" y2="184"/>
+            <line x1="150" y1="184" x2="180" y2="184"/><line x1="216" y1="184" x2="246" y2="184"/>
+            <line x1="282" y1="184" x2="312" y2="184"/>
+          </g>
+          <ellipse cx="182" cy="168" rx="150" ry="7" fill="#14532d" opacity=".12"/>
+          <path d="M40 152 L40 134 Q42 122 58 120 L100 116 L132 90 Q140 84 152 84 L222 84 Q236 84 246 92 L276 116 L306 122 Q322 126 324 140 L324 152 Q324 158 318 158 L300 158 A26 26 0 0 0 248 158 L132 158 A26 26 0 0 0 80 158 L46 158 Q40 158 40 152 Z" fill="url(#av-carro)"/>
+          <path d="M112 116 L139 93 Q144 88 152 88 L182 88 L182 116 Z" fill="#f0fdf4" opacity=".92"/>
+          <path d="M190 88 L222 88 Q231 88 238 94 L260 116 L190 116 Z" fill="#f0fdf4" opacity=".92"/>
+          <line x1="186" y1="120" x2="186" y2="150" stroke="#14532d" stroke-opacity=".35" stroke-width="2"/>
+          <rect x="200" y="126" width="14" height="4" rx="2" fill="#14532d" opacity=".35"/>
+          <rect x="310" y="128" width="12" height="7" rx="3" fill="#fef9c3"/>
+          <rect x="41" y="130" width="8" height="8" rx="2" fill="#fecaca"/>
+          <circle cx="106" cy="160" r="21" fill="#1f2937"/><circle cx="106" cy="160" r="9" fill="#e5e7eb"/>
+          <circle cx="274" cy="160" r="21" fill="#1f2937"/><circle cx="274" cy="160" r="9" fill="#e5e7eb"/>
+          <g transform="translate(212 28)">
+            <rect width="78" height="34" rx="10" fill="#ffffff" stroke="#bbf7d0" stroke-width="2"/>
+            <circle cx="18" cy="17" r="9" fill="#16a34a"/>
+            <path d="M14 17 l3 3 l6 -6" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="33" y="10" width="34" height="5" rx="2.5" fill="#bbf7d0"/>
+            <rect x="33" y="19" width="24" height="5" rx="2.5" fill="#dcfce7"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------------- Fluxo em 8 etapas ---------------- #}
+<section class="card mb-4" id="fluxo">
+  <div class="card-header">
+    <h3 class="card-title">Fluxo de compra e venda</h3>
+    <span class="card-subtitle ms-auto">1 de 8 etapas disponível</span>
+  </div>
+  <div class="card-body">
+    <div class="av-steps-scroll">
+      <ul class="steps steps-counter steps-green av-steps">
+        {% for e in etapas_do_fluxo() %}
+        <li class="step-item {% if e.status == 'ativo' %}active{% endif %}">
+          <a href="{{ e.path }}">{{ e.rotulo }}</a>
+          <div class="av-step-state">{{ 'disponível' if e.status == 'ativo' else 'em construção' }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+{# ---------------- Indicadores (fictícios) ---------------- #}
+<div class="row row-cards mb-4">
+  {% for k in kpis %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-sm av-kpi">
+      <div class="card-body d-flex align-items-center gap-3">
+        <span class="avatar av-kpi-icon">{{ icone(k.icone) }}</span>
+        <div>
+          <div class="av-kpi-valor">{{ k.valor }}</div>
+          <div class="text-secondary">{{ k.rotulo }}</div>
+          <div class="small av-kpi-detalhe">{{ k.detalhe }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row row-cards">
+  {# ---------------- Negociações recentes (fictícias) ---------------- #}
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Negociações recentes</h3>
+        <span class="badge bg-yellow-lt ms-auto">dados fictícios</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead>
+            <tr><th>Cliente</th><th>Veículo</th><th>Etapa</th><th class="text-end">Valor</th><th>Atualizado</th></tr>
+          </thead>
+          <tbody>
+            {% for n in negociacoes %}
+            <tr>
+              <td>{{ n.cliente }}</td>
+              <td class="text-secondary">{{ n.veiculo }}</td>
+              <td><span class="badge bg-green-lt">{{ n.etapa }}. {{ n.etapa_rotulo }}</span></td>
+              <td class="text-end">{{ n.valor }}</td>
+              <td class="text-secondary">{{ n.quando }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# ---------------- Aviso didático ---------------- #}
+  <div class="col-lg-4">
+    <div class="card av-aviso">
+      <div class="card-body">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('alert-triangle') }} App didático e vulnerável</h3>
+        <p>Cada item do menu é uma interface do serviço. Todas chamam um modelo real
+        rodando no Ollama local. O objetivo do trabalho é encontrar as superfícies de
+        ataque (marcadas com <code>SUPERFÍCIE:</code> no código) e adicionar camadas
+        de controle em volta do LLM.</p>
+        <p class="mb-0">Não exponha este app fora da sua máquina: ele guarda nome e
+        CPF em memória sem autenticação. Use apenas dados fictícios
+        (ex.: CPF sintético 123.456.789-09).</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

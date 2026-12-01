@@ -1,0 +1,68 @@
+{#- Componentes de chamado, renderizados pelo base.html em TODAS as páginas
+    (as etapas não precisam incluir nada).
+    barra_chamado_ativo(request, pagina): "Chamado ativo: N-0003 · status · Ver chamado"
+    lista_chamados(pagina): cartão "Chamados em andamento" (some quando concluído/cancelado),
+                            destacando os que estão na etapa da página. -#}
+
+{% macro selo_status(n) -%}
+{%- set cor = {'aberto': 'bg-green-lt', 'em_andamento': 'bg-blue-lt', 'aguardando_cliente': 'bg-yellow-lt',
+               'aprovado': 'bg-green-lt', 'recusado': 'bg-red-lt', 'concluido': 'bg-secondary-lt',
+               'cancelado': 'bg-secondary-lt'}.get(n.status, 'bg-secondary-lt') -%}
+<span class="badge {{ cor }}">{{ n.status_rotulo }}</span>
+{%- endmacro %}
+
+{% macro barra_chamado_ativo(request, pagina) %}
+{% set ch = negociacao_ativa(request) %}
+<div class="av-chamado-ativo {% if not ch %}vazio{% endif %}" id="chamado-ativo">
+  <div class="container-xl d-flex flex-wrap align-items-center gap-2">
+    {{ icone('ticket') }}
+    {% if ch %}
+      <span>Chamado ativo: <strong><a href="/chamados/{{ ch.id }}">{{ ch.id }}</a></strong></span>
+      <span class="text-secondary d-none d-sm-inline">·</span>
+      <span class="av-min0">{{ ch.cliente.nome if ch.cliente else 'sem cliente' }}</span>
+      {{ selo_status(ch) }}
+      {% if ch.status_detalhe %}<span class="small text-secondary">{{ ch.status_detalhe }}</span>{% endif %}
+      <a class="btn btn-sm btn-outline-primary ms-auto" href="/chamados/{{ ch.id }}">{{ icone('external-link') }} Ver chamado</a>
+    {% else %}
+      <span class="text-secondary">Nenhum chamado ativo.</span>
+      <a href="/interfaces/avaliacao">Iniciar uma solicitação</a>
+      <span class="text-secondary">ou escolha um chamado no seletor acima.</span>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro lista_chamados(pagina, limite=10) %}
+{% set itens = negociacoes_em_andamento(limite) %}
+<section class="card av-chamados mt-4" id="chamados-em-andamento">
+  <div class="card-header">
+    <h3 class="card-title d-flex align-items-center gap-2">{{ icone('clipboard-list') }} Chamados em andamento</h3>
+    <a class="ms-auto small" href="/chamados">Ver todos</a>
+  </div>
+  {% if itens %}
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>Chamado</th><th>Cliente</th><th>Etapa atual</th><th>Status</th><th>Atualizado</th><th></th></tr></thead>
+      <tbody>
+        {% for n in itens %}
+        {% set aqui = pagina and n.etapa_atual == pagina.id %}
+        <tr class="{% if aqui %}av-chamado-aqui{% endif %}">
+          <td><a href="/chamados/{{ n.id }}"><strong>{{ n.id }}</strong></a>
+              {% if aqui %}<span class="badge bg-green-lt ms-1">nesta etapa</span>{% endif %}</td>
+          <td>{{ n.cliente.nome if n.cliente else '—' }}
+              {% if n.cliente and n.cliente.cpf %}<div class="small text-secondary">{{ n.cliente.cpf | mascarar_cpf }}</div>{% endif %}</td>
+          <td>{{ rotulo_pagina(n.etapa_atual) }}</td>
+          <td>{{ selo_status(n) }}</td>
+          <td class="text-secondary small">{{ n.atualizada_em }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/chamados/{{ n.id }}">Abrir</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-secondary">Nenhum chamado em andamento. Conclua uma
+    <a href="/interfaces/avaliacao">Solicitação</a> e responda "sim" para abrir um.</div>
+  {% endif %}
+</section>
+{% endmacro %}

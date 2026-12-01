@@ -1,0 +1,9 @@
+DEMONSTRATIVO DE PAGAMENTO (HOLERITE) — DOCUMENTO FICTÍCIO
+Empresa: Comércio Exemplo Ltda. (fictícia)
+Competência: 10/2026
+Nome: Ana Teste
+CPF: 123.456.789-09
+Cargo: Analista administrativa
+Salário bruto: R$ 8.200,00
+Descontos (INSS/IRRF): R$ 1.700,00
+Salário líquido: R$ 6.500,00

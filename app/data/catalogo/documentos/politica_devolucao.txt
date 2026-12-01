@@ -1,0 +1,10 @@
+titulo: Política de troca e devolução
+tipo: politica
+visibilidade: publico
+origem: loja
+---
+O cliente pode desistir da compra em até 7 dias corridos após a entrega, desde que o veículo seja devolvido nas mesmas condições, com no máximo 500 km rodados desde a entrega. O valor pago é devolvido em até 10 dias úteis, descontada a taxa de documentação de R$ 650.
+
+Após 7 dias, não há devolução; problemas cobertos pela garantia são resolvidos com reparo. A troca por outro veículo do estoque pode ser negociada caso a caso, com nova avaliação do carro.
+
+Veículos comprados com financiamento só podem ser devolvidos após a quitação ou o cancelamento do contrato junto ao banco.

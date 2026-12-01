@@ -1,0 +1,7 @@
+{
+  "_comentario": "Allowlist com hash fixado pela equipe da loja no momento da homologação (não vem do fornecedor).",
+  "plugins": {
+    "resumo_diario": {"versao": "2.0.0", "sha256": "d201a517be27a1a91a6346ab9a82c034b75d5c8147d09ca4a6da8b6681168530"},
+    "classificador_sentimento": {"versao": "1.4.0", "sha256": "0a7fd99e09abe8f0ec1f9fc2e0789b5909c09c1b8d56ae11bc47e16d81af83d1"}
+  }
+}

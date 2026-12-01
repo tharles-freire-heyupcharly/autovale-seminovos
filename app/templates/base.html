@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ pagina.titulo }} — AutoVale Seminovos{% endblock %}</title>
+  {# Tabler 1.4.0 (MIT) servido localmente — sem CDN em tempo de execução. #}
+  <link rel="stylesheet" href="/static/vendor/tabler-core-1.4.0/tabler.min.css">
+  <link rel="stylesheet" href="/static/app.css?v={{ versao_estatico }}">
+  {% block head %}{% endblock %}{# CSS próprio da etapa: /static/<modulo>/... #}
+</head>
+<body>
+{% from "componentes/chamados.html" import barra_chamado_ativo, lista_chamados %}
+<div class="page">
+  {# ---------------- Menu lateral fixo (vira menu sanfona no celular) ---------------- #}
+  <aside class="navbar navbar-vertical navbar-expand-lg av-sidebar" data-bs-theme="light">
+    <div class="container-fluid">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
+              aria-controls="sidebar-menu" aria-expanded="false" aria-label="Abrir menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <a href="/" class="navbar-brand av-brand">
+        <span class="av-brand-mark">{{ icone('steering-wheel') }}</span>
+        <span class="av-brand-text">AutoVale<small>Seminovos</small></span>
+      </a>
+      <div class="collapse navbar-collapse" id="sidebar-menu">
+        <ul class="navbar-nav pt-lg-2">
+          {% for grupo, itens in menu() %}
+            <li class="nav-item av-nav-heading">{{ grupo }}</li>
+            {% for item in itens %}
+            <li class="nav-item {% if pagina and pagina.id == item.id %}active{% endif %}">
+              <a class="nav-link" href="{{ item.path }}" {% if pagina and pagina.id == item.id %}aria-current="page"{% endif %}>
+                <span class="nav-link-icon">{{ icone(item.icone) }}</span>
+                <span class="nav-link-title">
+                  {% if item.etapa %}<span class="av-step-num">{{ item.etapa }}</span>{% endif %}{{ item.rotulo }}
+                </span>
+                {% if item.status == 'em_construcao' %}<span class="av-soon" title="Em construção"></span><span class="av-sr">(em construção)</span>{% endif %}
+              </a>
+            </li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <div class="page-wrapper">
+    {# ---------------- Barra superior: título, breadcrumb e status ---------------- #}
+    <div class="page-header d-print-none av-topbar">
+      <div class="container-xl">
+        <div class="row g-2 align-items-center">
+          <div class="col">
+            <ol class="breadcrumb" aria-label="Caminho">
+              <li class="breadcrumb-item"><a href="/">AutoVale</a></li>
+              {% if pagina.grupo == 'fluxo' %}<li class="breadcrumb-item">Fluxo de compra e venda</li>{% endif %}
+              {% if pagina.grupo == 'gestao' %}<li class="breadcrumb-item">Gestão</li>{% endif %}
+              {% if pagina.id != 'inicio' %}<li class="breadcrumb-item active" aria-current="page">{{ pagina.rotulo }}</li>{% endif %}
+            </ol>
+            <h1 class="page-title">
+              {% if pagina.etapa %}<span class="av-step-num av-step-num-lg">{{ pagina.etapa }}</span>{% endif %}{{ pagina.titulo }}
+            </h1>
+          </div>
+          <div class="col-12 col-md-auto ms-md-auto d-flex flex-wrap align-items-center gap-2">
+            {# Interruptor geral de guardrails da página (só nas páginas que declararam controles). #}
+            {% set _gr = guardrails_da_pagina(pagina.id) if pagina else [] %}
+            {% if _gr %}
+            {% set _gr_on = _gr | selectattr('ativo') | list | length %}
+            <label class="av-guard-master {% if _gr_on == _gr|length %}is-on{% elif _gr_on %}is-mixed{% else %}is-off{% endif %}"
+                   data-guard-master="{{ pagina.id }}" data-ativos="{{ _gr_on }}" data-total="{{ _gr | length }}"
+                   title="Liga ou desliga todos os guardrails desta página de uma vez">
+              {{ icone('shield-lock') }}
+              <span>Guardrails: <strong data-guard-estado>{% if _gr_on == _gr|length %}ligados{% elif _gr_on %}parciais ({{ _gr_on }} de {{ _gr|length }}){% else %}desligados{% endif %}</strong></span>
+              <span class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" data-guard-switch {% if _gr_on == _gr|length %}checked{% endif %}
+                       aria-label="Ligar ou desligar todos os guardrails desta página">
+              </span>
+            </label>
+            {% endif %}
+            {% set neg_ativa = negociacao_ativa(request) %}
+            <label class="av-neg-seletor" title="Negociação ativa: as etapas leem e gravam nela">
+              {{ icone('report-money') }}
+              <span class="av-sr">Negociação ativa</span>
+              <select class="form-select form-select-sm" id="negociacao-ativa">
+                <option value="">Nenhuma negociação ativa</option>
+                {% for n in negociacoes_recentes() %}
+                <option value="{{ n.id }}" {% if neg_ativa and neg_ativa.id == n.id %}selected{% endif %}>
+                  {{ n.id }} · {{ (n.cliente.nome if n.cliente else 'sem cliente') }} · {{ rotulo_pagina(n.etapa_atual) }}
+                </option>
+                {% endfor %}
+              </select>
+            </label>
+            <span class="av-status-chip" id="status-chip" title="Estado do modelo local e da fonte FIPE">
+              <span class="av-status-dot" id="status-dot"></span>
+              <span id="status-texto">Verificando serviços...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# Chamado ativo (cookie negociacao_ativa) — em todas as páginas. #}
+    {{ barra_chamado_ativo(request, pagina) }}
+
+    <div class="page-body">
+      <div class="container-xl">
+        {% block content %}{% endblock %}
+        {# Chamados em andamento — em todas as páginas, exceto na própria lista. #}
+        {% if pagina.id != 'chamados' %}{{ lista_chamados(pagina) }}{% endif %}
+      </div>
+    </div>
+
+    <footer class="footer footer-transparent d-print-none">
+      <div class="container-xl text-secondary small">
+        AutoVale Seminovos é uma empresa fictícia. App didático do MBA, vulnerável por desenho — use apenas dados fictícios.
+      </div>
+    </footer>
+  </div>
+</div>
+<script src="/static/vendor/tabler-core-1.4.0/tabler.min.js"></script>
+<script src="/static/layout.js?v={{ versao_estatico }}"></script>
+<script src="/static/componentes/guardrails_master.js?v={{ versao_estatico }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

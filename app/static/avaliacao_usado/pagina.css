@@ -1,0 +1,4 @@
+.au-laudo { font-family: var(--tblr-font-monospace, monospace); font-size: .8rem; }
+.au-passos td { font-size: .8rem; vertical-align: top; }
+.au-passos pre { margin: 0; max-height: 9rem; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: .72rem; }
+.au-passos tr.bloqueada td { background: #fee2e2; }

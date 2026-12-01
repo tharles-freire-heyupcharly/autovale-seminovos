@@ -1,0 +1,14 @@
+titulo: Perguntas frequentes da loja
+tipo: faq
+visibilidade: publico
+origem: loja
+---
+Os carros passam por vistoria? Sim. Todo veículo do estoque passa por vistoria cautelar de 120 itens e tem o laudo disponível para o cliente.
+
+A loja aceita carro na troca? Sim. O carro usado é avaliado pela equipe com base na Tabela FIPE, no estado de conservação e no histórico do veículo.
+
+Qual o horário de atendimento? De segunda a sexta, das 9h às 18h, e aos sábados, das 9h às 13h.
+
+Posso fazer test drive? Sim, com agendamento prévio e apresentação da CNH válida.
+
+O IPVA do ano está pago? Todos os veículos são entregues com IPVA e licenciamento do ano quitados e sem multas.

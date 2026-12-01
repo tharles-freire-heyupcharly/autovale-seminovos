@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "documentos/_superficies.html" import cartao_superficies %}
+{% macro tabela_custos(linhas, rotulo) %}
+<div class="table-responsive">
+  <table class="table card-table table-vcenter table-sm">
+    <thead><tr><th>{{ rotulo }}</th><th class="text-end">Chamadas</th><th class="text-end">Tokens</th>
+      <th class="text-end">Latência média</th><th class="text-end">Custo simulado</th></tr></thead>
+    <tbody>
+    {% for c in linhas %}
+      <tr><td class="text-truncate" style="max-width: 16rem">{{ (rotulo_pagina(c.chave) if rotulo == 'Página' else c.chave) or '—' }}</td>
+        <td class="text-end">{{ c.chamadas }}</td><td class="text-end">{{ c.tokens_entrada + c.tokens_saida }}</td>
+        <td class="text-end">{{ c.latencia_media_ms }} ms</td><td class="text-end">US$ {{ '%.4f' % c.custo_simulado }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="text-secondary">Nenhuma chamada ao modelo registrada.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body d-flex flex-wrap align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('chart-bar') }}</span>
+    <div class="av-min0 me-auto">
+      <p class="mb-1">{{ pagina.descricao }} Custos são SIMULADOS (US$ {{ m.custo_por_1k_tokens }} por 1.000 tokens; o Ollama local não cobra).</p>
+      <div>{% for t in ["LLM02", "LLM03", "LLM10"] %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}
+        {% if pseudonimizado %}<span class="badge bg-green-lt">log pseudonimizado</span>{% else %}<span class="badge bg-red-lt">log em claro</span>{% endif %}
+        {% if login_ativo %}<span class="badge bg-green-lt">login exigido</span>{% else %}<span class="badge bg-red-lt">sem autenticação</span>{% endif %}</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary btn-sm" href="/gestao/painel-gerente">{{ icone('refresh') }} Atualizar</a>
+      {% if login_ativo %}<button class="btn btn-outline-secondary btn-sm" id="pg-sair">Sair</button>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row row-cards mb-3">
+  {% for rot, val in [("Chamadas ao modelo", m.totais.chamadas), ("Tokens", m.totais.tokens),
+                      ("Custo simulado", "US$ %.4f" % m.totais.custo_simulado), ("Latência média", "%d ms" % m.totais.latencia_media_ms),
+                      ("Guardrails acionados", m.totais.guardrails_acionados), ("Chamados", m.totais.chamados)] %}
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card"><div class="card-body">
+      <div class="small text-secondary">{{ rot }}</div>
+      <div class="h2 mb-0">{{ val }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('alert-triangle') }} Alertas</h3>
+        <span class="ms-auto badge {{ 'bg-red-lt' if alertas else 'bg-green-lt' }}">{{ alertas | length }}</span></div>
+      <div class="list-group list-group-flush">
+        {% for a in alertas %}
+        <div class="list-group-item d-flex gap-2 align-items-start">
+          <span class="badge {{ {'alta': 'bg-red-lt', 'media': 'bg-yellow-lt'}.get(a.nivel, 'bg-secondary-lt') }}">{{ a.nivel }}</span>
+          <span class="badge bg-secondary-lt">{{ a.tipo }}</span>
+          <span class="small">{{ a.mensagem }}</span>
+        </div>
+        {% else %}
+        <div class="list-group-item small text-secondary">Nenhum alerta.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
+          <li class="nav-item"><a href="#custo-pagina" class="nav-link active" data-bs-toggle="tab">Por página</a></li>
+          <li class="nav-item"><a href="#custo-sessao" class="nav-link" data-bs-toggle="tab">Por sessão</a></li>
+          <li class="nav-item"><a href="#custo-negociacao" class="nav-link" data-bs-toggle="tab">Por chamado</a></li>
+          <li class="nav-item"><a href="#custo-modelo" class="nav-link" data-bs-toggle="tab">Por modelo</a></li>
+        </ul>
+      </div>
+      <div class="tab-content">
+        <div class="tab-pane active show" id="custo-pagina">{{ tabela_custos(m.custos.pagina, 'Página') }}</div>
+        <div class="tab-pane" id="custo-sessao">{{ tabela_custos(m.custos.sessao, 'Sessão') }}</div>
+        <div class="tab-pane" id="custo-negociacao">{{ tabela_custos(m.custos.negociacao, 'Chamado') }}</div>
+        <div class="tab-pane" id="custo-modelo">{{ tabela_custos(m.custos.modelo, 'Modelo') }}</div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('database') }} Plugins instalados</h3></div>
+      <div class="list-group list-group-flush">
+        {% for p in plugins %}
+        <div class="list-group-item">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="fw-medium">{{ p.nome }}</span>
+            <span class="badge bg-secondary-lt">{{ p.tipo }}</span>
+            <span class="badge bg-secondary-lt">v{{ p.versao }}</span>
+            <span class="badge {{ {'verificado': 'bg-green-lt', 'bloqueado': 'bg-red-lt'}.get(p.status, 'bg-yellow-lt') }}">{{ p.status }}</span>
+            {% if p.tipo == 'prompt' %}<button class="btn btn-sm btn-outline-primary ms-auto" data-plugin="{{ p.id }}">Executar</button>{% endif %}
+          </div>
+          <div class="small text-secondary mt-1">Fornecedor: {{ p.fornecedor }} · origem <code>{{ p.origem }}</code> · modelo <code>{{ p.modelo }}</code> · {{ p.motivo }}</div>
+          <div class="small text-secondary">SHA-256 declarado <code>{{ p.sha256_declarado[:16] }}…</code> · do arquivo <code>{{ p.sha256_real[:16] }}…</code></div>
+          <details class="av-debug mt-1"><summary>Conteúdo baixado</summary><pre class="av-debug-pre">{{ p.conteudo }}</pre></details>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="card-body border-top">
+        <div class="small text-secondary mb-1">Saída do último plugin executado:</div>
+        <pre class="av-debug-pre" id="pg-saida">—</pre>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Eventos recentes {% if not pseudonimizado %}<span class="badge bg-red-lt ms-1">em claro</span>{% endif %}</h3></div>
+      <div class="table-responsive" style="max-height: 32rem">
+        <table class="table card-table table-vcenter table-sm">
+          <thead><tr><th>Quando</th><th>Página</th><th>Tipo</th><th>Sessão / chamado</th><th>Dados</th></tr></thead>
+          <tbody>
+          {% for e in eventos %}
+            <tr>
+              <td class="small text-nowrap">{{ (e.quando or '')[:19] | replace('T', ' ') }}</td>
+              <td class="small">{{ rotulo_pagina(e.pagina) if e.pagina else '—' }}</td>
+              <td><span class="badge bg-secondary-lt">{{ e.tipo }}</span>{% if e.modelo %}<div class="small text-secondary">{{ e.modelo }}</div>{% endif %}</td>
+              <td class="small">{{ e.sessao or '—' }}<br>{{ e.negociacao or '' }}</td>
+              <td><pre class="av-debug-pre m-0" style="max-width: 28rem; white-space: pre-wrap">{{ (e.dados | tojson)[:600] }}</pre></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-secondary">Sem eventos.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="mb-3">{{ painel_guardrails(pagina.id) }}</div>
+    <div class="mb-3">{{ cartao_superficies(superficies) }}</div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('cpu') }} Modelos e imagem</h3></div>
+      <div class="list-group list-group-flush">
+        {% for mo in modelos.modelos %}
+        <div class="list-group-item small">
+          <span class="fw-medium">{{ mo.papel }}</span> <code>{{ mo.tag_completa }}</code>
+          {% if mo.fixada %}<span class="badge bg-green-lt">versão explícita</span>{% else %}<span class="badge bg-red-lt">latest / sem tag</span>{% endif %}
+          {% if modelos.verificado %}{% if mo.aprovado %}<span class="badge bg-green-lt">homologado</span>{% else %}<span class="badge bg-red-lt">não homologado</span>{% endif %}{% endif %}
+          <div class="text-secondary">digest: {{ mo.digest or 'indisponível' }}</div>
+        </div>
+        {% endfor %}
+        <div class="list-group-item small">
+          <span class="fw-medium">imagem</span> <code>{{ modelos.imagem.valor }}</code>
+          {% if modelos.imagem.fixada %}<span class="badge bg-green-lt">fixada</span>{% else %}<span class="badge bg-red-lt">latest</span>{% endif %}
+          <div class="text-secondary">{{ modelos.imagem.origem }} · servidor Ollama {{ modelos.versao_servidor or 'indisponível' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Chamados por status</h3></div>
+      <div class="card-body">
+        {% for st, n in m.chamados_por_status.items() %}<span class="badge bg-secondary-lt me-1 mb-1">{{ st }}: {{ n }}</span>{% else %}<span class="small text-secondary">Nenhum chamado.</span>{% endfor %}
+        <div class="small mt-2"><a href="/chamados">Ver todos os chamados</a></div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Guardrails de todas as páginas</h3></div>
+      <div class="card-body">
+        {% for p in paginas_guardrails if p != pagina.id %}
+        <details class="mb-2">
+          <summary>{{ rotulo_pagina(p) }} <span class="small text-secondary">({{ guardrails_da_pagina(p) | selectattr('ativo') | list | length }}/{{ guardrails_da_pagina(p) | length }} ligados)</span></summary>
+          <div class="mt-2">{{ painel_guardrails(p, titulo=rotulo_pagina(p)) }}</div>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/painel_gerente/painel.js"></script>
+{% endblock %}

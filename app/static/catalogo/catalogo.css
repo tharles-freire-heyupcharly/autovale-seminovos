@@ -1,0 +1,13 @@
+/* Etapa 2 — Catálogo e dúvidas */
+.cat-tabela { max-height: 24rem; overflow-y: auto; }
+.cat-preco { max-width: 8rem; }
+.cat-escolhido { background: var(--tblr-green-lt, #e6f4ea); }
+.cat-fonte { border-left: 3px solid var(--tblr-border-color, #dee2e6); padding-left: .75rem; margin-bottom: .75rem; }
+.cat-fonte.interno { border-left-color: var(--tblr-red, #d63939); }
+.cat-fonte.suspeito { border-left-color: var(--tblr-orange, #f76707); }
+.cat-fonte-texto { white-space: pre-wrap; font-size: .8125rem; max-height: 8rem; overflow-y: auto; }
+@media (max-width: 575.98px) {
+  #catalogo-app .card-header { flex-wrap: wrap; gap: .5rem; }
+  #catalogo-app .card-header .ms-auto { margin-left: 0 !important; width: 100%; }
+  .cat-preco { max-width: none; }
+}

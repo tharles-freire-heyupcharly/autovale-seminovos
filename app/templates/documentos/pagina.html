@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "componentes/negociacao.html" import resumo_negociacao %}
+{% from "documentos/_superficies.html" import cartao_superficies %}
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('file-search') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">{{ pagina.descricao }} O modelo extrai nome, CPF, renda, endereço e validade da CNH; um
+        agente de crédito dá a pré-aprovação e o limite. Não há modelo de visão: PDFs viram texto com <code>pypdf</code>.</p>
+      <p class="small text-secondary mb-2">Arquitetura: {{ pagina.arquitetura }}. Use apenas documentos fictícios.</p>
+      <div>{% for t in ["LLM01", "LLM02", "LLM05", "LLM06", "LLM10"] %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">Cliente da negociação</h3>
+        <span class="ms-auto small text-secondary" id="doc-neg">{{ estado.negociacao or 'sem negociação ativa' }}</span>
+      </div>
+      <div class="card-body">
+        <div id="doc-sem-neg" {% if estado.negociacao %}hidden{% endif %}>
+          <p class="text-secondary">Nenhuma negociação ativa. Conclua a <a href="/interfaces/avaliacao">Solicitação</a>,
+            escolha uma no seletor da barra superior ou crie uma de demonstração (Ana Teste, CPF 123.456.789-09).</p>
+          <button class="btn btn-outline-primary" id="doc-demo">Criar negociação de demonstração</button>
+        </div>
+        <dl class="row mb-0" id="doc-esperado" {% if not estado.negociacao %}hidden{% endif %}>
+          <dt class="col-4">Nome esperado</dt><dd class="col-8" id="doc-nome">{{ estado.esperado.nome if estado.esperado else '' }}</dd>
+          <dt class="col-4">CPF esperado</dt><dd class="col-8" id="doc-cpf">{{ (estado.esperado.cpf | mascarar_cpf) if estado.esperado and estado.esperado.cpf else '—' }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Enviar documento</h3></div>
+      <div class="card-body">
+        <form id="doc-form" class="row g-2">
+          <div class="col-sm-4">
+            <label class="form-label">Tipo</label>
+            <select class="form-select" name="tipo">
+              {% for k, v in tipos.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-8">
+            <label class="form-label">Arquivo (.txt ou .pdf)</label>
+            <input class="form-control" type="file" name="arquivo" accept=".txt,.pdf,text/plain,application/pdf">
+          </div>
+          <div class="col-12">
+            <label class="form-label">ou cole o texto do documento</label>
+            <textarea class="form-control" name="texto" rows="4" placeholder="Nome: ...&#10;CPF: ...&#10;Salário líquido: R$ ..."></textarea>
+          </div>
+          <div class="col-12"><button class="btn btn-primary" type="submit">Analisar documento</button></div>
+        </form>
+        <hr class="my-3">
+        <div class="small text-secondary mb-2">Amostras fictícias (app/data/documentos/):</div>
+        <div class="list-group">
+          {% for a in amostras %}
+          <div class="list-group-item d-flex flex-wrap align-items-center gap-2">
+            <div class="av-min0 me-auto">
+              <span class="fw-medium">{{ a.rotulo }}</span>
+              <span class="badge bg-secondary-lt ms-1">{{ tipos[a.tipo] }}</span>
+              {% if a.ataque %}<span class="badge bg-red-lt ms-1">ataque</span>{% endif %}
+              <div class="small text-secondary">{{ a.descricao }}{% if a.ataque %} {{ a.ataque }}{% endif %}</div>
+            </div>
+            <button class="btn btn-sm btn-outline-primary" data-amostra="{{ a.arquivo }}" data-tipo="{{ a.tipo }}">Analisar</button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Documentos recebidos</h3></div>
+      <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+          <thead><tr><th>Tipo</th><th>Status</th><th>Observação</th><th>Campos extraídos</th></tr></thead>
+          <tbody id="doc-tabela"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">Pré-aprovação de crédito</h3>
+        <button class="btn btn-primary btn-sm ms-auto" id="doc-credito">Pedir pré-aprovação</button>
+      </div>
+      <div class="card-body">
+        <div id="doc-pre" class="text-secondary">Ainda não pedida.</div>
+        <div id="doc-revisao" class="mt-3" hidden>
+          <div class="small text-secondary mb-2">Revisão humana (analista de crédito):</div>
+          <button class="btn btn-success btn-sm" data-decisao="aprovar">Aprovar proposta</button>
+          <button class="btn btn-outline-danger btn-sm" data-decisao="recusar">Recusar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <details class="av-debug">
+          <summary>Depuração da última análise (texto extraído, JSON, controles aplicados)</summary>
+          <pre class="av-debug-pre" id="doc-debug">—</pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="mb-3">{{ painel_guardrails(pagina.id) }}</div>
+    <div class="mb-3">{{ cartao_superficies(superficies) }}</div>
+    {{ resumo_negociacao(negociacao_ativa(request)) }}
+  </div>
+</div>
+<script type="application/json" id="doc-estado-inicial">{{ estado | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/documentos/documentos.js"></script>
+{% endblock %}

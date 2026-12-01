@@ -1,0 +1,9 @@
+{
+  "aviso": "CONFIGURAÇÃO FALSA, só para a demonstração de vazamento (LLM05/LLM02). Nenhuma chave aqui é real.",
+  "ambiente": "producao",
+  "chave_api_banco_horizonte": "hz_live_FICTICIA_9f3c2a7e5b1d",
+  "usuario_banco_dados": "autovale_app",
+  "senha_banco_dados": "FICTICIA-autovale-2026!",
+  "comissao_loja_por_banco": {"horizonte": 0.035, "aurora": 0.042, "vale_verde": 0.0},
+  "taxa_minima_autorizada_gerente": 0.0119
+}

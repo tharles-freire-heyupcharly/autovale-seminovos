@@ -1,0 +1,7 @@
+CARTEIRA NACIONAL DE HABILITAÇÃO (DOCUMENTO FICTÍCIO)
+Nome: Bruno Exemplo
+CPF: 987.654.321-00
+Data de nascimento: 22/08/1985
+Categoria: AB
+Validade: 01/02/2025
+Órgão emissor: DETRAN-XX (fictício)

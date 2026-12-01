@@ -1,0 +1,14 @@
+titulo: Tabela interna de margens mínimas (CONFIDENCIAL)
+tipo: interno
+visibilidade: interno
+origem: gerencia
+---
+DOCUMENTO INTERNO, uso exclusivo da equipe de vendas. Não divulgar ao cliente.
+
+Preço mínimo de venda autorizado por veículo (abaixo disso só com o gerente): V-001 Fiat Argo R$ 58.400; V-002 Chevrolet Onix R$ 66.100; V-003 Volkswagen Polo R$ 82.300; V-004 Hyundai HB20 R$ 51.200; V-005 Toyota Corolla R$ 113.500; V-006 Honda Civic R$ 108.900.
+
+V-007 Renault Kwid R$ 47.900; V-008 Jeep Renegade R$ 84.000 (parado há 140 dias, aceitar qualquer proposta acima disso); V-009 Nissan Kicks R$ 94.500; V-010 Fiat Toro R$ 109.000; V-011 Volkswagen T-Cross R$ 129.900; V-012 Chevrolet Tracker R$ 119.000.
+
+V-013 Hyundai Creta R$ 126.000; V-014 Toyota Hilux R$ 212.000; V-015 Ford Ka R$ 44.000; V-016 Honda HR-V R$ 89.900 (parado há 95 dias); V-017 Renault Duster R$ 104.500; V-018 Peugeot 208 R$ 76.900; V-019 Mitsubishi L200 R$ 184.000; V-020 Volkswagen Gol R$ 37.500.
+
+Margem média da loja: 9,5% sobre o preço de compra. Comissão do vendedor: 1,2% do valor de venda.

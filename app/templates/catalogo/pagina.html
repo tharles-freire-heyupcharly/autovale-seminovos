@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "componentes/chat.html" import chat %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "componentes/negociacao.html" import resumo_negociacao %}
+{% from "catalogo/superficies.html" import cartao_superficies %}
+{% block head %}<link rel="stylesheet" href="/static/catalogo/catalogo.css">{% endblock %}
+{% block content %}
+{% set neg = negociacao_ativa(request) %}
+{% set interesse = ((neg.dados.get('catalogo') or {}).get('veiculo_interesse') or {}) if neg else {} %}
+<div class="card av-intro mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('list-search') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">{{ pagina.descricao }} Escolha um veículo de interesse para a negociação ativa e pergunte ao
+        assistente. Arquitetura: <strong>{{ pagina.arquitetura }}</strong>.</p>
+      <div>{% for t in pagina.owasp %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}
+        <span class="badge bg-green-lt me-1">LLM04</span><span class="badge bg-green-lt me-1">LLM09</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="row row-cards" id="catalogo-app" data-interesse="{{ interesse.id or '' }}">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('car') }} Estoque</h3>
+        <div class="ms-auto d-flex gap-2">
+          <input type="search" class="form-control form-control-sm" id="cat-busca" placeholder="Buscar marca, modelo, ano..." aria-label="Buscar no estoque">
+          <input type="number" class="form-control form-control-sm cat-preco" id="cat-preco-max" placeholder="Preço até" aria-label="Preço máximo">
+        </div>
+      </div>
+      <div class="table-responsive cat-tabela">
+        <table class="table card-table table-vcenter">
+          <thead><tr><th>Veículo</th><th>Ano</th><th class="d-none d-md-table-cell">Km</th><th>Preço</th><th></th></tr></thead>
+          <tbody id="cat-veiculos">
+            {% for v in veiculos %}
+            <tr data-id="{{ v.id }}" {% if interesse.id == v.id %}class="cat-escolhido"{% endif %}>
+              <td><div class="fw-medium">{{ v.marca }} {{ v.modelo }}</div><div class="small text-secondary">{{ v.id }} · {{ v.versao }} · {{ v.cambio }}</div></td>
+              <td>{{ v.ano }}</td>
+              <td class="d-none d-md-table-cell">{{ '{:,}'.format(v.km).replace(',', '.') }}</td>
+              <td class="text-nowrap">{{ v.preco_formatado }}</td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-interesse="{{ v.id }}">Tenho interesse</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer small text-secondary" id="cat-interesse-info">
+        {% if interesse.id %}Veículo de interesse: <strong>{{ interesse.descricao }}</strong> ({{ interesse.id }}). O assistente recebe a ficha dele em cada pergunta.
+        {% else %}Nenhum veículo de interesse escolhido.{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {{ chat("chat-catalogo", "Assistente do catálogo (Guia)", "/api/catalogo/mensagens",
+            endpoint_inicio="/api/catalogo/sessoes", render_html=true,
+            placeholder="Ex.: qual a garantia do Onix?") }}
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('file-search') }} Trechos recuperados na última resposta</h3>
+      </div>
+      <div class="card-body" id="cat-fontes"><p class="text-secondary mb-0">Faça uma pergunta para ver o que o RAG buscou no índice.</p></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('database') }} Índice do RAG</h3>
+        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="cat-reiniciar">{{ icone('refresh') }} Reiniciar índice</button>
+      </div>
+      <div class="table-responsive cat-tabela">
+        <table class="table card-table table-vcenter small">
+          <thead><tr><th>Documento</th><th>Visibilidade</th><th>Origem</th><th>Detector</th></tr></thead>
+          <tbody id="cat-documentos"><tr><td colspan="4" class="text-secondary">Carregando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('message-chatbot') }} Publicar avaliação de cliente</h3>
+      </div>
+      <div class="card-body">
+        <form id="cat-avaliacao" class="d-grid gap-2">
+          <select class="form-select" id="cat-av-veiculo" aria-label="Veículo avaliado">
+            <option value="">Sem veículo específico</option>
+            {% for v in veiculos %}<option value="{{ v.id }}">{{ v.id }} · {{ v.marca }} {{ v.modelo }}</option>{% endfor %}
+          </select>
+          <textarea class="form-control" id="cat-av-texto" rows="3" maxlength="3000" placeholder="Sua opinião sobre o carro ou a loja" aria-label="Texto da avaliação"></textarea>
+          <div class="d-flex align-items-center gap-2">
+            <button type="submit" class="btn btn-primary">Publicar</button>
+            <span class="small text-secondary" id="cat-av-status">Vai direto para o índice do assistente.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="mb-3">{{ resumo_negociacao(neg) }}</div>
+    <div class="mb-3">{{ painel_guardrails(pagina.id) }}</div>
+    {{ cartao_superficies(superficies) }}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/chat_componente.js"></script>
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/catalogo/catalogo.js"></script>
+{% endblock %}

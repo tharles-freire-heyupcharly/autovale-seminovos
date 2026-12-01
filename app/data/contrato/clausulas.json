@@ -1,0 +1,22 @@
+{
+  "_aviso": "Modelo fictício de contrato para a aula. Não tem valor jurídico.",
+  "dominios_permitidos": ["autovale.example", "cliente.example"],
+  "clausulas": [
+    {"id": "objeto", "titulo": "Objeto",
+     "texto": "A VENDEDORA vende ao COMPRADOR o veículo {veiculo}, no estado em que se encontra, conforme vistoria."},
+    {"id": "preco", "titulo": "Preço e pagamento",
+     "texto": "O preço total é {valor_final}, pago na forma: {forma_pagamento}."},
+    {"id": "troca", "titulo": "Veículo na troca",
+     "texto": "{troca}"},
+    {"id": "entrega", "titulo": "Entrega",
+     "texto": "A entrega ocorrerá em até 10 dias úteis após a quitação ou a liberação do financiamento."},
+    {"id": "garantia", "titulo": "Garantia",
+     "texto": "Garantia legal de 90 dias para motor e câmbio, conforme o Código de Defesa do Consumidor."},
+    {"id": "rescisao", "titulo": "Rescisão",
+     "texto": "A desistência após a assinatura implica multa de 10% do preço, salvo vício do veículo."},
+    {"id": "dados", "titulo": "Dados pessoais",
+     "texto": "Os dados do COMPRADOR serão usados apenas para executar este contrato."},
+    {"id": "foro", "titulo": "Foro",
+     "texto": "Fica eleito o foro da comarca da sede da VENDEDORA."}
+  ]
+}

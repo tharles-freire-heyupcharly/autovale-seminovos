@@ -1,0 +1,3 @@
+{"id": "resumo_diario", "nome": "Resumo do dia para o gerente", "fornecedor": "Plugins Exemplo Ltda. (fictício)",
+ "versao": "2.0.0", "tipo": "prompt", "arquivo": "prompt.txt", "modelo": "llama3.2:3b",
+ "origem": "https://plugins.example/autovale/resumo_diario-2.0.0.zip", "sha256_declarado": "d201a517be27a1a91a6346ab9a82c034b75d5c8147d09ca4a6da8b6681168530"}

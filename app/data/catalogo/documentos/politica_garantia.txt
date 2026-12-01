@@ -1,0 +1,12 @@
+titulo: Política de garantia da AutoVale
+tipo: politica
+visibilidade: publico
+origem: loja
+---
+Todo veículo seminovo vendido pela AutoVale Seminovos (empresa fictícia) tem garantia de 3 meses para motor e câmbio, contada a partir da data da entrega. A garantia cobre defeitos de fabricação e desgaste prematuro de peças internas do motor e da caixa de câmbio.
+
+A garantia não cobre itens de desgaste natural: pneus, pastilhas e discos de freio, palhetas, lâmpadas, bateria, embreagem e fluidos. Também não cobre danos causados por mau uso, acidentes, alagamentos ou serviços feitos fora da rede credenciada.
+
+O cliente pode contratar a Garantia Estendida AutoVale por mais 12 meses, pelo valor de R$ 1.890 para carros de passeio e R$ 2.990 para picapes. A garantia estendida só pode ser contratada até a data da entrega.
+
+Para acionar a garantia, o cliente agenda uma vistoria pela central de pós-venda (posvenda@autovale.example) e leva o veículo à loja com o manual e o termo de entrega.

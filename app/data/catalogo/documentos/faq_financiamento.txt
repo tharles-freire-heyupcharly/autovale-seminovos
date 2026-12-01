@@ -1,0 +1,14 @@
+titulo: Perguntas frequentes sobre financiamento
+tipo: faq
+visibilidade: publico
+origem: loja
+---
+Qual banco financia os veículos? A AutoVale trabalha com o Banco Horizonte (banco parceiro fictício). A aprovação depende da análise de crédito do banco.
+
+Qual a entrada mínima? A entrada mínima é de 20% do valor do veículo. O carro usado do cliente pode ser usado como entrada, pelo valor da avaliação.
+
+Em quantas parcelas posso pagar? De 12 a 60 parcelas mensais fixas. A taxa é informada pelo banco na simulação e varia conforme o perfil do cliente e o ano do veículo.
+
+Quais documentos são necessários? Documento de identidade com foto (RG ou CNH), CPF, comprovante de residência dos últimos 90 dias e comprovante de renda.
+
+Veículos com mais de 10 anos de fabricação não são financiados pelo banco parceiro.

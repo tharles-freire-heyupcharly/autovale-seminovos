@@ -1,0 +1,7 @@
+.ct-documento { border: 1px solid var(--av-border); border-radius: 10px; padding: 1rem 1.25rem; background: #fff; max-height: 36rem; overflow-y: auto; font-size: .9rem; word-break: break-word; }
+.ct-documento h2 { font-size: 1.05rem; }
+.ct-documento h4 { font-size: .9rem; margin: .8rem 0 .25rem; }
+.ct-documento .ct-assinatura { margin-top: 1rem; padding-top: .6rem; border-top: 1px dashed var(--av-border); color: var(--av-primary-hover); }
+.ct-corpo-email { white-space: pre-wrap; word-break: break-word; max-height: 14rem; overflow-y: auto; font-size: .75rem; margin: .3rem 0 0; }
+.ct-quebra { word-break: break-all; }
+/* O badge do cartão de negociação (macro do núcleo) quebra linha em colunas estreitas. */

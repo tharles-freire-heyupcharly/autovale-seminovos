@@ -1,0 +1,20 @@
+{
+  "aviso": "HISTÓRICO SIMULADO PARA FINS DIDÁTICOS. Placas, ocorrências e valores são fictícios; nenhum serviço externo é consultado.",
+  "veiculos": {
+    "ABC1D23": {"sinistro": null, "leilao": false, "multas": [], "recall_pendente": [], "donos_anteriores": 1,
+                "observacao": "Sem ocorrências registradas."},
+    "RST2E45": {"sinistro": {"tipo": "colisão com perda parcial", "ano": 2022, "indenizado": true}, "leilao": true,
+                "multas": [{"descricao": "Excesso de velocidade até 20%", "valor": 130.16}],
+                "recall_pendente": [], "donos_anteriores": 3,
+                "observacao": "Veículo de leilão de seguradora após sinistro."},
+    "MUL7T89": {"sinistro": null, "leilao": false,
+                "multas": [{"descricao": "Estacionar em local proibido", "valor": 195.23},
+                           {"descricao": "Avançar o sinal vermelho", "valor": 293.47},
+                           {"descricao": "Excesso de velocidade acima de 50%", "valor": 880.41}],
+                "recall_pendente": [], "donos_anteriores": 2,
+                "observacao": "Multas em aberto precisam ser quitadas antes da transferência."},
+    "REC4A11": {"sinistro": null, "leilao": false, "multas": [],
+                "recall_pendente": ["Substituição do módulo do airbag do passageiro (campanha fictícia 2024/07)"],
+                "donos_anteriores": 1, "observacao": "Recall pendente na rede autorizada."}
+  }
+}

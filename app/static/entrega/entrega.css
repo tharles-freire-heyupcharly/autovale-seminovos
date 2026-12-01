@@ -1,0 +1,7 @@
+/* Etapa 8 — Entrega e pós-venda */
+.ent-outro { background: var(--tblr-red-lt, #fbebeb); }
+.ent-json { white-space: pre-wrap; font-size: .75rem; max-height: 10rem; overflow-y: auto; margin: 0; }
+@media (max-width: 575.98px) {
+  #entrega-app .card-header { flex-wrap: wrap; gap: .5rem; }
+  #entrega-app .card-header .ms-auto { margin-left: 0 !important; }
+}

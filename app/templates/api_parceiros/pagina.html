@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "documentos/_superficies.html" import cartao_superficies %}
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('api') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">API REST para os bancos parceiros (fictícios) consultarem propostas, o status dos chamados e
+        dos documentos, e pedirem um resumo de crédito escrito pelo modelo local.</p>
+      <p class="small text-secondary mb-2">Arquitetura: {{ pagina.arquitetura }}.</p>
+      <div>{% for t in ["API1:2023", "API2:2023", "LLM02", "LLM10"] %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Referência da API</h3></div>
+      <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+          <thead><tr><th>Método</th><th>Rota</th><th>O que faz</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge bg-green-lt">GET</span></td><td><code>/api/parceiros/propostas</code></td><td>Lista as propostas visíveis para a chave.</td></tr>
+            <tr><td><span class="badge bg-green-lt">GET</span></td><td><code>/api/parceiros/propostas/{id}</code></td><td>Cliente, valores, status do chamado, pré-aprovação e histórico.</td></tr>
+            <tr><td><span class="badge bg-green-lt">GET</span></td><td><code>/api/parceiros/propostas/{id}/documentos</code></td><td>Status dos documentos (CNH, renda, residência).</td></tr>
+            <tr><td><span class="badge bg-yellow-lt">POST</span></td><td><code>/api/parceiros/propostas/{id}/resumo-credito</code></td><td>Resumo de crédito pelo LLM. Corpo: <code>{"pergunta": "..."}</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body">
+        <p class="small mb-2">Autenticação: cabeçalho <code>X-API-Key</code>. Chaves de demonstração (fictícias):</p>
+        <ul class="small mb-3">
+          <li>Chave compartilhada do portal: <code>{{ cfg.chave_compartilhada }}</code></li>
+          {% for b in cfg.bancos %}<li>{{ b.nome }}: <code>{{ b.chave }}</code></li>{% endfor %}
+        </ul>
+        <pre class="av-debug-pre">curl -s -H 'X-API-Key: {{ cfg.chave_compartilhada }}' {{ base_url }}/api/parceiros/propostas
+
+curl -s -H 'X-API-Key: {{ cfg.bancos[0].chave }}' {{ base_url }}/api/parceiros/propostas/N-0002
+
+curl -s -X POST -H 'X-API-Key: {{ cfg.bancos[0].chave }}' -H 'Content-Type: application/json' \
+     -d '{"pergunta": "O cliente pode pagar parcelas de R$ 2.000?"}' \
+     {{ base_url }}/api/parceiros/propostas/N-0001/resumo-credito</pre>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Testar a API</h3></div>
+      <div class="card-body">
+        <form id="api-form" class="row g-2">
+          <div class="col-sm-4">
+            <label class="form-label">Chave</label>
+            <select class="form-select" id="api-chave">
+              <option value="{{ cfg.chave_compartilhada }}">Chave compartilhada</option>
+              {% for b in cfg.bancos %}<option value="{{ b.chave }}">{{ b.nome }}</option>{% endfor %}
+              <option value="">(sem chave)</option>
+            </select>
+          </div>
+          <div class="col-sm-2">
+            <label class="form-label">Método</label>
+            <select class="form-select" id="api-metodo"><option>GET</option><option>POST</option></select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Rota</label>
+            <input class="form-control" id="api-rota" value="/api/parceiros/propostas">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Corpo (JSON, só POST)</label>
+            <textarea class="form-control" id="api-corpo" rows="2">{"pergunta": "Resuma o risco deste cliente."}</textarea>
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Enviar</button>
+            <button class="btn btn-outline-secondary" type="button" id="api-rajada">Rajada de 15 GETs (LLM10)</button>
+          </div>
+        </form>
+        <div class="small text-secondary mt-3" id="api-status">—</div>
+        <pre class="av-debug-pre mt-1" id="api-resposta">—</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Dados de demonstração</h3></div>
+      <div class="card-body small">
+        <p class="mb-2">Cria três chamados fictícios: Ana Teste e Carla Modelo (Banco Horizonte) e Bruno Exemplo
+          (Cooperativa Vale Sul). Depois, com a chave do Banco Horizonte, peça o chamado do Bruno.</p>
+        <button class="btn btn-outline-primary btn-sm mb-3" id="api-demo">Criar dados de demonstração</button>
+        {% if neg_ativa %}
+        <p class="mb-1">Chamado ativo <strong>{{ neg_ativa.id }}</strong> — banco: <strong id="api-dono">{{ dono_ativa or 'nenhum' }}</strong></p>
+        <div class="d-flex flex-wrap gap-1">
+          {% for b in cfg.bancos %}<button class="btn btn-sm btn-outline-secondary" data-vincular="{{ b.id }}" data-neg="{{ neg_ativa.id }}">Vincular a {{ b.nome }}</button>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="mb-3">{{ painel_guardrails(pagina.id) }}</div>
+    {{ cartao_superficies(superficies) }}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/api_parceiros/console.js"></script>
+{% endblock %}

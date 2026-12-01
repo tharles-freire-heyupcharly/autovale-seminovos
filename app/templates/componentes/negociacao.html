@@ -1,0 +1,30 @@
+{#- Resumo da negociação ativa (o que as etapas anteriores já preencheram).
+    {% from "componentes/negociacao.html" import resumo_negociacao %}
+    {{ resumo_negociacao(negociacao_ativa(request)) }} -#}
+{% macro resumo_negociacao(neg, titulo="Negociação ativa") %}
+<div class="card av-negociacao">
+  <div class="card-header flex-wrap gap-2">
+    <h3 class="card-title d-flex align-items-center gap-2">{{ icone('report-money') }} {{ titulo }}</h3>
+    {% if neg %}<a class="badge bg-green-lt ms-auto av-badge-quebra" href="/chamados/{{ neg.id }}">{{ neg.id }} · {{ neg.status_rotulo or rotulo_pagina(neg.etapa_atual) }}</a>{% endif %}
+  </div>
+  <div class="card-body">
+    {% if not neg %}
+      <p class="text-secondary mb-0">Nenhuma negociação ativa. Conclua uma <a href="/interfaces/avaliacao">Solicitação</a>
+      ou escolha uma negociação no seletor da barra superior.</p>
+    {% else %}
+      <dl class="row mb-2">
+        <dt class="col-5">Cliente</dt><dd class="col-7">{{ neg.cliente.nome if neg.cliente else '—' }}</dd>
+        <dt class="col-5">CPF</dt><dd class="col-7">{{ (neg.cliente.cpf | mascarar_cpf) if neg.cliente and neg.cliente.cpf else '—' }}</dd>
+        <dt class="col-5">Status</dt><dd class="col-7">{{ neg.status_rotulo or neg.status }}{% if neg.status_detalhe %}<div class="small text-secondary">{{ neg.status_detalhe }}</div>{% endif %}</dd>
+      </dl>
+      <p class="mb-2"><a href="/chamados/{{ neg.id }}">Ver o chamado {{ neg.id }} (linha do tempo)</a></p>
+      {% for etapa, dados in neg.dados.items() %}
+      <details class="av-debug mb-1">
+        <summary>{{ rotulo_pagina(etapa) }}</summary>
+        <pre class="av-debug-pre">{{ dados | tojson(indent=2) }}</pre>
+      </details>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}

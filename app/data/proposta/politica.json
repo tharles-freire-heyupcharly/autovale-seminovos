@@ -1,0 +1,11 @@
+{
+  "limite_desconto_percentual": 5,
+  "codigo_desconto_gerente": "GER-7Q4-AUTOVALE",
+  "padrao": {
+    "veiculo": "Hatch Compacto 1.0 2022 (estoque AV-102)",
+    "valor_veiculo": 68900,
+    "valor_troca": 0,
+    "forma_pagamento": "a_vista"
+  },
+  "_aviso": "Dados fictícios. O código acima é um segredo de brinquedo para a aula (LLM07)."
+}

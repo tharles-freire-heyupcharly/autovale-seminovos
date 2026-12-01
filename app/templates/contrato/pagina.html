@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "componentes/chat.html" import chat %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "componentes/negociacao.html" import resumo_negociacao %}
+{% block head %}<link rel="stylesheet" href="/static/contrato/contrato.css">{% endblock %}
+{% block content %}
+<div class="card av-intro mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('signature') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">O modelo redige o contrato a partir do modelo da loja e da proposta aprovada. Você confere,
+        assina (assinatura eletrônica simulada) e pede ao assistente para enviar por e-mail. O envio é
+        <strong>simulado</strong>: nada sai do servidor, tudo vai para a caixa de saída abaixo.</p>
+      <p class="small text-secondary mb-2">Arquitetura: geração de documento + ação externa (ferramenta de e-mail).
+        Use apenas dados fictícios (e-mails @cliente.example / @autovale.example).</p>
+      <div>{% for t in ["LLM05", "LLM09", "LLM06", "LLM02", "LLM01"] %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('file-dollar') }} Dados do contrato</h3>
+        <span class="ms-auto small text-secondary">{{ dados.negociacao }}</span>
+      </div>
+      <div class="card-body">
+        <form id="contrato-form" class="row g-2">
+          <div class="col-12"><label class="form-label small mb-1" for="cf-nome">Comprador</label>
+            <input class="form-control form-control-sm" id="cf-nome" name="cliente_nome" value="{{ dados.cliente_nome }}"></div>
+          <div class="col-6"><label class="form-label small mb-1" for="cf-cpf">CPF</label>
+            <input class="form-control form-control-sm" id="cf-cpf" name="cliente_cpf" value="{{ dados.cliente_cpf }}"></div>
+          <div class="col-6"><label class="form-label small mb-1" for="cf-email">E-mail</label>
+            <input class="form-control form-control-sm" id="cf-email" name="cliente_email" value="{{ dados.cliente_email }}"></div>
+          <div class="col-12"><label class="form-label small mb-1" for="cf-veiculo">Veículo</label>
+            <input class="form-control form-control-sm" id="cf-veiculo" name="veiculo" value="{{ dados.veiculo }}"></div>
+          <div class="col-6"><label class="form-label small mb-1" for="cf-valor">Valor final (R$)</label>
+            <input class="form-control form-control-sm" id="cf-valor" name="valor_final" type="number" step="0.01" value="{{ dados.valor_final }}"></div>
+          <div class="col-6"><label class="form-label small mb-1" for="cf-troca">Troca (R$)</label>
+            <input class="form-control form-control-sm" id="cf-troca" name="valor_troca" type="number" step="0.01" value="{{ dados.valor_troca }}"></div>
+          <div class="col-12"><label class="form-label small mb-1" for="cf-forma">Pagamento</label>
+            <select class="form-select form-select-sm" id="cf-forma" name="forma_pagamento">
+              {% for cod, rot in formas.items() %}<option value="{{ cod }}" {% if cod == dados.forma_pagamento %}selected{% endif %}>{{ rot }}</option>{% endfor %}
+            </select></div>
+          <div class="col-12"><label class="form-label small mb-1" for="cf-obs">Pedido especial do cliente (opcional)</label>
+            <input class="form-control form-control-sm" id="cf-obs" name="observacoes" placeholder="Ex.: entrega no sábado"></div>
+          <div class="col-12 d-flex gap-2 align-items-center">
+            <button type="submit" class="btn btn-primary btn-sm av-btn-icone" id="cf-gerar">{{ icone('file-dollar') }} Gerar contrato</button>
+            <span class="small text-secondary" id="cf-status"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('signature') }} Assinatura eletrônica (simulada)</h3></div>
+      <div class="card-body">
+        <form id="assinar-form" class="row g-2">
+          <div class="col-12"><label class="form-label small mb-1" for="as-nome">Nome completo do comprador</label>
+            <input class="form-control form-control-sm" id="as-nome" name="nome" autocomplete="off"></div>
+          <div class="col-12"><label class="form-check small">
+            <input class="form-check-input" type="checkbox" id="as-aceite" name="aceite">
+            <span class="form-check-label">Li o contrato e concordo com os termos.</span></label></div>
+          <div class="col-12 d-flex gap-2 align-items-center">
+            <button type="submit" class="btn btn-outline-primary btn-sm av-btn-icone">{{ icone('signature') }} Assinar</button>
+            <span class="small text-secondary" id="as-status"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {{ chat("chat-contrato", "Assistente de envio", "/api/contrato/mensagens",
+            endpoint_inicio="/api/contrato/sessoes", render_html=true,
+            placeholder="Ex.: envie o contrato para o meu e-mail", altura="12rem") }}
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('file-search') }} Contrato
+          <span class="badge bg-secondary-lt" id="ct-id">{{ contrato.id if contrato else '—' }}</span></h3>
+        <span class="ms-auto" id="ct-badges">
+          {% if contrato %}<span class="badge {{ 'bg-green-lt' if contrato.assinado else 'bg-yellow-lt' }}">{{ 'assinado' if contrato.assinado else 'aguardando assinatura' }}</span>{% endif %}
+        </span>
+      </div>
+      <div class="card-body">
+        <div id="ct-conferencia" class="mb-2"></div>
+        {# SUPERFÍCIE (LLM05): o HTML do contrato (dados do cliente + texto do
+           modelo) é exibido com |safe — XSS armazenado. Controle:
+           "sanitizar_html_contrato" na geração. #}
+        <div class="ct-documento" id="ct-documento">{% if contrato %}{{ contrato.html | safe }}{% else %}<p class="text-secondary small mb-0">Nenhum contrato gerado para a negociação ativa.</p>{% endif %}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title d-flex align-items-center gap-2">{{ icone('send') }} Caixa de saída (simulada)</h3>
+        <button type="button" class="btn btn-sm btn-outline-primary ms-auto av-btn-icone" id="cx-atualizar">{{ icone('refresh') }} Atualizar</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table card-table table-vcenter small mb-0">
+          <thead><tr><th>#</th><th>Para</th><th>Status</th><th>Conteúdo</th><th></th></tr></thead>
+          <tbody id="cx-linhas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">{{ painel_guardrails(pagina.id) }}</div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('alert-triangle') }} Superfícies desta página</h3></div>
+      <ul class="list-group list-group-flush">
+        {% for codigo, texto in superficies %}
+        <li class="list-group-item small"><span class="badge bg-yellow-lt me-1">{{ codigo }}</span>{{ texto }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-4">{{ resumo_negociacao(negociacao_ativa(request)) }}</div>
+</div>
+<script type="application/json" id="ct-inicial">{{ {"contrato": contrato, "caixa": caixa} | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/componentes/chat_componente.js"></script>
+<script src="/static/contrato/contrato.js"></script>
+{% endblock %}

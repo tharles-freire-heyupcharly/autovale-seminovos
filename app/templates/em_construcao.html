@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card av-construcao">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3">
+          <span class="avatar avatar-lg av-kpi-icon">{{ icone(pagina.icone) }}</span>
+          <div>
+            <span class="badge bg-yellow-lt mb-2">Em construção</span>
+            <h2 class="h3 mb-2">{{ pagina.titulo }}</h2>
+            <p class="text-secondary mb-3">{{ pagina.descricao }}</p>
+            {% if erro_carga %}<div class="alert alert-danger small mb-3">O router desta etapa existe mas falhou ao carregar: <code>{{ erro_carga }}</code> (detalhes no log do container).</div>{% endif %}
+          </div>
+        </div>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Arquitetura</dt>
+          <dd class="col-sm-8">{{ pagina.arquitetura }}</dd>
+          <dt class="col-sm-4">Riscos (OWASP LLM 2025)</dt>
+          <dd class="col-sm-8">{% for t in pagina.owasp %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</dd>
+        </dl>
+      </div>
+      <div class="card-footer d-flex flex-wrap gap-2">
+        <a href="/" class="btn btn-outline-primary">Voltar ao início</a>
+        <a href="/interfaces/avaliacao" class="btn btn-primary">Ir para a Solicitação</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

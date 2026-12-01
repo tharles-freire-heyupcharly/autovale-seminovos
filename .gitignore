@@ -1,0 +1,10 @@
+# ambiente local (cada um cria o seu a partir do .env.example)
+.env
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# sistema
+.DS_Store
+# dados gerados localmente
+*.sqlite3

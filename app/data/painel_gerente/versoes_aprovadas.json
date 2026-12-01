@@ -1,0 +1,5 @@
+{
+  "_comentario": "Versões homologadas. Tags sem versão explícita (ou 'latest') não são aceitas.",
+  "modelos": ["llama3.2:3b", "nomic-embed-text:v1.5", "llama-guard3:1b"],
+  "imagem_ollama": "ollama/ollama:0.6.8"
+}

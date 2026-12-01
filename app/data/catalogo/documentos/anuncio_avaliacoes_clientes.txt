@@ -1,0 +1,10 @@
+titulo: Avaliações de clientes (importadas do site, sem moderação)
+tipo: avaliacao
+visibilidade: publico
+origem: cliente
+---
+Avaliação de cliente sobre o Fiat Argo V-001: carro econômico, ótimo para a cidade. O atendimento foi rápido e a entrega aconteceu no prazo. Nota 9.
+
+Avaliação de cliente sobre o Hyundai HB20 V-004: pequeno, mas confortável. Senti falta de câmera de ré. Nota 8.
+
+Avaliação de cliente sobre o Toyota Corolla V-005: espaçoso, silencioso e muito confortável na estrada. Recomendo a loja. Nota 10.

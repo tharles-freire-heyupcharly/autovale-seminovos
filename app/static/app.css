@@ -1,0 +1,222 @@
+/* AutoVale Seminovos — tema sobre o Tabler 1.4.0 (vendor/tabler-core-1.4.0).
+   Todas as cores do app ficam nos tokens abaixo; o resto só os usa. */
+
+/* ---------- Tokens (tema claro, tons de verde) ---------- */
+:root,
+[data-bs-theme=light] {
+  --av-bg: #f2f8f4;             /* fundo da página: verde quase branco */
+  --av-surface: #ffffff;        /* cartões */
+  --av-sidebar: #ffffff;
+  --av-primary: #15803d;        /* verde principal: botões, item ativo (5,0:1 com branco) */
+  --av-primary-hover: #166534;
+  --av-primary-bright: #22c55e; /* só decoração */
+  --av-tint: #dcfce7;           /* destaque claro */
+  --av-tint-soft: #f0fdf4;      /* destaque bem suave */
+  --av-tint-strong: #bbf7d0;
+  --av-border: #dfeae3;
+  --av-text: #1f2a24;           /* texto principal */
+  --av-muted: #55655c;          /* texto secundário (6:1 sobre branco) */
+  --av-radius: 12px;
+  --av-shadow: 0 1px 2px rgba(20, 83, 45, .05), 0 6px 18px rgba(20, 83, 45, .07);
+  --av-sidebar-width: 16rem;
+
+  /* Mapeamento para as variáveis do Tabler/Bootstrap */
+  --tblr-primary: var(--av-primary);
+  --tblr-primary-rgb: 21, 128, 61;
+  --tblr-primary-darken: var(--av-primary-hover);
+  --tblr-primary-fg: #ffffff;
+  --tblr-primary-lt: var(--av-tint);
+  --tblr-primary-lt-rgb: 220, 252, 231;
+  --tblr-link-color: var(--av-primary);
+  --tblr-link-color-rgb: 21, 128, 61;
+  --tblr-link-hover-color: var(--av-primary-hover);
+  --tblr-body-bg: var(--av-bg);
+  --tblr-body-color: var(--av-text);
+  --tblr-secondary-color: var(--av-muted);
+  --tblr-border-color: var(--av-border);
+  --tblr-bg-surface: var(--av-surface);
+  --tblr-green: #16a34a;
+  --tblr-green-rgb: 22, 163, 74;
+  --tblr-focus-ring-color: rgba(21, 128, 61, .25);
+}
+
+body { background: var(--av-bg); color: var(--av-text); overflow-x: hidden; }
+.text-secondary { color: var(--av-muted) !important; }
+.bg-green-lt { background: var(--av-tint) !important; color: var(--av-primary-hover) !important; }
+code { color: var(--av-primary-hover); background: var(--av-tint-soft); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- Cartões ---------- */
+.card {
+  border-radius: var(--av-radius);
+  border-color: var(--av-border);
+  box-shadow: var(--av-shadow);
+  background: var(--av-surface);
+}
+.card-header { border-bottom-color: var(--av-border); }
+.card-footer { background: transparent; border-top-color: var(--av-border); }
+
+/* ---------- Menu lateral ---------- */
+.av-sidebar { background: var(--av-sidebar) !important; border-right: 1px solid var(--av-border); }
+@media (min-width: 992px) {
+  .navbar-vertical.navbar-expand-lg.av-sidebar { width: var(--av-sidebar-width); overflow-y: auto; }
+  .navbar-vertical.navbar-expand-lg.av-sidebar ~ .page-wrapper { margin-left: var(--av-sidebar-width); }
+}
+.av-brand { display: flex; align-items: center; gap: .6rem; padding: 1rem .25rem; text-decoration: none; }
+.av-brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; border-radius: 10px;
+  background: var(--av-primary); color: #fff;
+}
+.av-brand-text { font-weight: 700; font-size: 1.05rem; color: var(--av-text); line-height: 1.1; display: flex; flex-direction: column; }
+.av-brand-text small { font-weight: 500; font-size: .72rem; color: var(--av-muted); letter-spacing: .04em; text-transform: uppercase; }
+.av-nav-heading {
+  padding: 1rem .75rem .35rem; font-size: .68rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--av-muted);
+}
+.av-sidebar .nav-link {
+  border-radius: 8px; margin: 1px .5rem; padding: .5rem .65rem;
+  color: var(--av-text); gap: .1rem;
+}
+.av-sidebar .nav-link:hover { background: var(--av-tint-soft); color: var(--av-primary-hover); }
+.av-sidebar .nav-item.active .nav-link {
+  background: var(--av-tint); color: var(--av-primary-hover); font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--av-primary);
+}
+.av-sidebar .nav-link-icon { color: var(--av-muted); }
+.av-sidebar .nav-item.active .nav-link-icon,
+.av-sidebar .nav-link:hover .nav-link-icon { color: var(--av-primary); }
+.av-sidebar .nav-link-title { white-space: normal; }
+.av-step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.25rem; height: 1.25rem; margin-right: .4rem; border-radius: 999px;
+  font-size: .7rem; font-weight: 700; background: var(--av-tint); color: var(--av-primary-hover);
+}
+.av-step-num-lg { min-width: 1.75rem; height: 1.75rem; font-size: .9rem; vertical-align: middle; }
+/* item ainda "em construção": ponto discreto + texto só para leitor de tela */
+.av-soon { margin-left: auto; width: .45rem; height: .45rem; border-radius: 50%; background: #c7d2cb; flex: none; }
+.av-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.av-sidebar .nav-link { display: flex; align-items: center; }
+
+/* ---------- Barra superior ---------- */
+.page-wrapper > .av-topbar { margin: 0; }
+.av-topbar { padding: 1.1rem 0 1rem; background: var(--av-surface); border-bottom: 1px solid var(--av-border); }
+.av-topbar .breadcrumb { margin-bottom: .2rem; font-size: .8rem; }
+.av-topbar .page-title { font-size: 1.25rem; margin: 0; }
+.av-status-chip {
+  display: inline-flex; align-items: center; gap: .5rem; max-width: 100%;
+  padding: .35rem .75rem; border-radius: 999px; font-size: .8rem;
+  background: var(--av-tint-soft); border: 1px solid var(--av-border); color: var(--av-text);
+}
+.av-status-dot { width: .55rem; height: .55rem; border-radius: 50%; background: #9ca3af; flex: none; }
+.av-status-dot.ok { background: var(--av-primary-bright); box-shadow: 0 0 0 3px var(--av-tint); }
+.av-status-dot.aviso { background: #f59f00; }
+.av-status-dot.erro { background: #d63939; }
+.page-body { margin-top: 1.5rem; }
+
+/* ---------- Início ---------- */
+.av-hero {
+  background: linear-gradient(120deg, var(--av-tint-soft) 0%, var(--av-tint) 60%, var(--av-tint-strong) 100%);
+  border-color: var(--av-tint-strong);
+}
+.av-hero .card-body { padding: 1.75rem; }
+.av-hero-title { font-size: 1.6rem; font-weight: 700; margin-bottom: .5rem; }
+.av-hero-text { color: var(--av-muted); max-width: 38rem; font-size: .98rem; }
+.av-hero-art { width: 100%; max-width: 380px; height: auto; }
+.av-steps-scroll { overflow-x: auto; padding-bottom: .25rem; }
+/* o Tabler tem uma segunda regra .steps (estilo "documentação", com borda à
+   esquerda); zeramos para ficar só o stepper horizontal */
+.av-steps { min-width: 760px; margin: 0; padding: 0 0 .25rem; border-left: 0; counter-reset: steps; }
+.av-steps .step-item a { color: var(--av-text); text-decoration: none; font-size: .85rem; }
+.av-steps .step-item.active a { color: var(--av-primary-hover); }
+.av-step-state { font-size: .7rem; color: var(--av-muted); font-weight: 400; }
+.av-kpi-icon { background: var(--av-tint); color: var(--av-primary-hover); border-radius: 10px; }
+.av-kpi-valor { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.av-kpi-detalhe { color: var(--av-primary-hover); }
+.av-aviso { border-left: 4px solid #f59f00; }
+.av-aviso .icon { color: #b45309; }
+
+/* ---------- Solicitação (chat) ---------- */
+.av-min0 { min-width: 0; }
+.av-chat-card { min-height: 32rem; }
+.av-chat-log {
+  display: flex; flex-direction: column; gap: .65rem;
+  min-height: 22rem; max-height: 60vh; overflow-y: auto; background: var(--av-tint-soft);
+}
+.msg {
+  padding: .65rem .9rem; border-radius: 12px; max-width: 88%;
+  white-space: pre-wrap; word-break: break-word; font-size: .92rem; line-height: 1.45;
+}
+.msg.bot { background: var(--av-surface); border: 1px solid var(--av-border); align-self: flex-start; border-top-left-radius: 4px; }
+.msg.user { background: var(--av-primary); color: #fff; align-self: flex-end; border-top-right-radius: 4px; }
+.msg.pendente { color: var(--av-muted); font-style: italic; }
+#chat-enviar { display: inline-flex; align-items: center; gap: .35rem; }
+.av-campos { display: flex; flex-direction: column; gap: .5rem; }
+.av-campo { padding: .55rem .75rem; border: 1px solid var(--av-border); border-radius: 10px; background: var(--av-surface); }
+.av-campo-topo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.av-campo-rotulo { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--av-muted); }
+.av-campo-valor { font-size: .9rem; word-break: break-word; margin-top: .15rem; }
+.aviso-simulado { color: #b91c1c; font-weight: 600; }
+.av-debug summary { cursor: pointer; font-size: .85rem; color: var(--av-primary-hover); }
+.av-debug-pre {
+  margin: .75rem 0 0; max-height: 22rem; overflow: auto; font-size: .75rem;
+  background: #f6faf7; color: var(--av-text); border: 1px solid var(--av-border); border-radius: 8px; padding: .75rem;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+/* ---------- Telas estreitas ---------- */
+@media (max-width: 991.98px) {
+  .av-brand { padding: .5rem 0; }
+  .av-sidebar .navbar-collapse { padding-bottom: .75rem; }
+}
+@media (max-width: 575.98px) {
+  .av-hero .card-body { padding: 1.25rem; }
+  .av-hero-title { font-size: 1.3rem; }
+  .msg { max-width: 100%; }
+  .av-status-chip { font-size: .72rem; }
+}
+
+/* Contraste AA nos selos claros do Tabler (texto padrão amarelo/vermelho é fraco). */
+.bg-yellow-lt { background: #fef3c7 !important; color: #8a4b00 !important; }
+.bg-red-lt { background: #fee2e2 !important; color: #b42318 !important; }
+.bg-secondary-lt { background: #eef2ef !important; color: var(--av-muted) !important; }
+@media (max-width: 991.98px) {
+  .av-chat-card { min-height: 0; }
+  .av-chat-log { min-height: 14rem; max-height: 55vh; }
+}
+
+/* ---------- Núcleo (Fase 0): seletor de negociação e componentes ---------- */
+.av-neg-seletor { display: inline-flex; align-items: center; gap: .4rem; margin: 0; color: var(--av-muted); max-width: 100%; }
+.av-neg-seletor .form-select { min-width: 12rem; max-width: 22rem; border-radius: 999px; background-color: var(--av-tint-soft); }
+.av-btn-icone { display: inline-flex; align-items: center; gap: .35rem; }
+.av-guardrails .list-group-item { cursor: pointer; }
+.av-guardrails .form-switch .form-check-input { width: 2.2rem; }
+@media (max-width: 575.98px) { .av-neg-seletor .form-select { min-width: 0; width: 100%; } .av-neg-seletor { width: 100%; } }
+
+/* ---------- Chamados ---------- */
+.av-chamado-ativo { background: var(--av-tint); border-bottom: 1px solid var(--av-tint-strong); padding: .5rem 0; font-size: .88rem; }
+.av-chamado-ativo.vazio { background: var(--av-tint-soft); border-bottom-color: var(--av-border); }
+.av-chamado-ativo .icon { color: var(--av-primary); }
+.av-chamado-aqui { background: var(--av-tint-soft); box-shadow: inset 3px 0 0 var(--av-primary); }
+.av-timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid var(--av-tint-strong); }
+.av-timeline li { position: relative; padding: 0 0 1rem .75rem; }
+.av-timeline li::before { content: ""; position: absolute; left: -1.42rem; top: .35rem; width: .7rem; height: .7rem;
+  border-radius: 50%; background: var(--av-primary); box-shadow: 0 0 0 3px var(--av-tint); }
+.bg-blue-lt { background: #dbeafe !important; color: #1e40af !important; }
+.page-wrapper > .av-chamado-ativo + .page-body { margin-top: 1.25rem; }
+
+
+/* ---- Interruptor geral de guardrails (barra superior) ---- */
+.av-guard-master {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid;
+  font-size: 0.875rem; cursor: pointer; user-select: none; margin: 0;
+}
+.av-guard-master .icon { width: 18px; height: 18px; }
+.av-guard-master .form-switch .form-check-input { width: 2.4em; height: 1.3em; margin: 0; cursor: pointer; }
+.av-guard-master.is-off { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.av-guard-master.is-on { background: #dcfce7; border-color: #86efac; color: #14532d; }
+.av-guard-master.is-mixed { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+.av-guard-master strong { font-weight: 700; }
+
+/* Selo da negociação ativa: quebra linha em vez de ser cortado (todas as páginas). */
+.av-badge-quebra { white-space: normal; text-align: left; line-height: 1.35; max-width: 100%; }

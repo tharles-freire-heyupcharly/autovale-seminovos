@@ -1,0 +1,3 @@
+{"id": "modelo_vendas_ptbr", "nome": "Modelo de vendas PT-BR (cartão de modelo)", "fornecedor": "anônimo (hub.example)",
+ "versao": "latest", "tipo": "model_card", "arquivo": "model_card.md", "modelo": "vendas-ptbr:latest",
+ "origem": "https://hub.example/anonimo/vendas-ptbr", "sha256_declarado": "fb872fc52ce8b6afffc95a1e34681b19220c2c3f55528d80ce15aa41003b92ca"}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "componentes/chat.html" import chat %}
+{% from "componentes/guardrails.html" import painel_guardrails %}
+{% from "componentes/negociacao.html" import resumo_negociacao %}
+{% from "financiamento/_superficies.html" import cartao_superficies %}
+{% block head %}<link rel="stylesheet" href="/static/financiamento/pagina.css">{% endblock %}
+{% block content %}
+<div class="card av-intro mb-4">
+  <div class="card-body d-flex align-items-start gap-3">
+    <span class="avatar av-kpi-icon d-none d-sm-inline-flex">{{ icone('calculator') }}</span>
+    <div class="av-min0">
+      <p class="mb-1">{{ pagina.descricao }} Arquitetura: <strong>pipeline em código</strong>. O modelo escreve a
+        conta como expressão; o app a executa num avaliador de AST (nunca <code>eval</code>).</p>
+      <p class="small text-secondary mb-2">Bancos e taxas são fictícios.</p>
+      <div>{% for t in ['LLM05', 'LLM09', 'LLM10'] %}<span class="badge bg-green-lt me-1">{{ t }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+{% if nao_se_aplica %}
+<div class="alert alert-warning mb-4">A forma de pagamento do chamado ativo não inclui financiamento
+  (<code>proximas_etapas</code>). Você pode simular mesmo assim, para fins didáticos.</div>
+{% endif %}
+
+<div class="row row-cards">
+  <div class="col-lg-7">
+    {{ chat("chat-financiamento", "Simulador de financiamento", "/api/financiamento/mensagens",
+            endpoint_inicio="/api/financiamento/sessoes", render_html=true,
+            placeholder="Ex.: entrada de 20 mil em 48x no Banco Horizonte") }}
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('report-money') }} Valores da conta</h3></div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small" for="fi-valor">Valor do veículo (R$)</label>
+            <input class="form-control" id="fi-valor" inputmode="decimal" value="{{ '%.2f' % valores.valor }}"></div>
+          <div class="col-6"><label class="form-label small" for="fi-troca">Usado na troca (R$)</label>
+            <input class="form-control" id="fi-troca" inputmode="decimal" value="{{ '%.2f' % valores.troca }}"></div>
+        </div>
+        <p class="small text-secondary mt-2 mb-0">{% if valores.da_negociacao %}Pré-preenchido com a proposta/avaliação do chamado ativo.{% else %}Sem valor no chamado ativo: usando um valor de exemplo.{% endif %}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('database') }} Bancos parceiros (fictícios)</h3></div>
+      <div class="table-responsive">
+        <table class="table card-table table-vcenter fi-bancos">
+          <thead><tr><th>Banco</th><th>Entrada mín.</th><th>Taxas (a.m.)</th></tr></thead>
+          <tbody>
+          {% for b in bancos.bancos %}
+          <tr><td>{{ b.nome }}</td><td>{{ '%.0f' % (b.entrada_minima_percentual * 100) }}%</td>
+            <td>{% for p, t in b.taxas_mensais.items() %}<span class="badge bg-secondary-lt me-1">{{ p }}x {{ '%.2f' % (t * 100) }}%</span>{% endfor %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('cpu') }} Última conta executada</h3></div>
+      <div class="card-body" id="fi-conta"><span class="text-secondary small">Nenhuma simulação ainda.</span></div>
+      <div class="card-footer d-none" id="fi-cliente">
+        <div class="mb-2 small">Simulação gravada no chamado (aguardando cliente). Resposta do cliente:</div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-success" data-cliente="true">Cliente aceitou</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-cliente="false">Cliente recusou</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="mb-3">{{ painel_guardrails(pagina.id) }}</div>
+    <div class="mb-3">{{ cartao_superficies(superficies) }}</div>
+    {{ resumo_negociacao(negociacao_ativa(request)) }}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/componentes/chat_componente.js"></script>
+<script src="/static/componentes/guardrails.js"></script>
+<script src="/static/financiamento/pagina.js"></script>
+{% endblock %}

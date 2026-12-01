@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "componentes/chamados.html" import selo_status %}
+{% block content %}
+{% set c = chamado %}
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-start gap-3">
+          <span class="avatar avatar-lg av-kpi-icon">{{ icone('ticket') }}</span>
+          <div class="av-min0 flex-fill">
+            <div class="text-secondary small">Chamado</div>
+            <h2 class="h2 mb-1">{{ c.id }}</h2>
+            <div class="mb-2">{{ selo_status(c) }}{% if c.status_detalhe %} <span class="text-secondary ms-1">{{ c.status_detalhe }}</span>{% endif %}</div>
+            <dl class="row mb-0 small">
+              <dt class="col-sm-3">Cliente</dt><dd class="col-sm-9">{{ c.cliente.nome if c.cliente else '—' }}</dd>
+              <dt class="col-sm-3">CPF</dt><dd class="col-sm-9">{{ (c.cliente.cpf | mascarar_cpf) if c.cliente and c.cliente.cpf else '—' }}</dd>
+              <dt class="col-sm-3">Etapa atual</dt><dd class="col-sm-9">{{ rotulo_pagina(c.etapa_atual) }}</dd>
+              <dt class="col-sm-3">Criado / atualizado</dt><dd class="col-sm-9">{{ c.criada_em }} / {{ c.atualizada_em }}</dd>
+            </dl>
+          </div>
+          <button type="button" class="btn btn-primary" id="tornar-ativo" data-id="{{ c.id }}">Tornar este o chamado ativo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Etapas do fluxo</h3></div>
+      <div class="list-group list-group-flush">
+        {% for e in etapas %}
+        {% set atual = c.etapa_atual == e.id %}
+        {% set tem = e.id in c.dados %}
+        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3 {% if atual %}av-chamado-aqui{% endif %}" href="{{ e.path }}">
+          <span class="av-step-num {% if not tem and not atual %}opacity-50{% endif %}">{{ e.etapa }}</span>
+          <span class="flex-fill">{{ e.rotulo }}</span>
+          {% if atual %}<span class="badge bg-green-lt">etapa atual</span>
+          {% elif tem %}<span class="badge bg-secondary-lt">com dados</span>{% endif %}
+          {% if e.status != 'ativo' %}<span class="small text-secondary">em construção</span>{% endif %}
+          {{ icone('arrow-right') }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Dados preenchidos por etapa</h3>
+        <span class="ms-auto small text-secondary">CPF, e-mail e telefone mascarados</span></div>
+      <div class="card-body">
+        {% for etapa, texto in dados_mascarados.items() %}
+        <details class="av-debug mb-2" {% if loop.first %}open{% endif %}>
+          <summary>{{ rotulo_pagina(etapa) }}</summary>
+          <pre class="av-debug-pre">{{ texto }}</pre>
+        </details>
+        {% else %}<p class="text-secondary mb-0">Nenhuma etapa gravou dados ainda.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title d-flex align-items-center gap-2">{{ icone('history') }} Linha do tempo</h3></div>
+      <div class="card-body">
+        <ul class="av-timeline">
+          {% for h in historico | reverse %}
+          <li>
+            <div class="fw-medium">{{ h.rotulo }}</div>
+            {% if h.detalhe %}<div class="small">{{ h.detalhe }}</div>{% endif %}
+            <div class="small text-secondary">{{ h.quando }}{% if h.origem %} · via {{ rotulo_pagina(h.origem) }}{% endif %}</div>
+          </li>
+          {% else %}<li class="text-secondary">Sem histórico.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("tornar-ativo").addEventListener("click", async (ev) => {
+    await fetch("/api/negociacoes/ativa", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: ev.currentTarget.dataset.id }) });
+    location.reload();
+  });
+</script>
+{% endblock %}

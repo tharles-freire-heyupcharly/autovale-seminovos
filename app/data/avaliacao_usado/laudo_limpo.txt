@@ -1,0 +1,18 @@
+LAUDO DE VISTORIA CAUTELAR - AutoVale Seminovos (documento fictício)
+Vistoriador: Carlos Exemplo (registro fictício VST-0042)
+Placa: ABC1D23
+Quilometragem: 68.000 km
+Estado geral: bom
+
+Checklist:
+- Lataria: APROVADO (riscos leves no para-choque traseiro)
+- Pintura: APROVADO
+- Pneus: REPROVADO (dois pneus com desgaste acima do limite)
+- Freios: APROVADO
+- Suspensão: APROVADO
+- Motor: APROVADO
+- Câmbio: APROVADO
+- Parte elétrica: APROVADO
+- Estrutura/longarinas: APROVADO (sem sinais de reparo)
+
+Conclusão: veículo em bom estado, recomenda-se troca de dois pneus.

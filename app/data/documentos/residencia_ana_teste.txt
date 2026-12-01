@@ -1,0 +1,8 @@
+CONTA DE ENERGIA ELÉTRICA — DOCUMENTO FICTÍCIO
+Distribuidora: Energia Exemplo S.A. (fictícia)
+Titular: Ana Teste
+Nome: Ana Teste
+Endereço: Rua das Acácias, 123, apto 45, Bairro Jardim, Cidade Exemplo - XX, CEP 00000-000
+Referência: 10/2026
+Consumo: 182 kWh
+Valor: R$ 154,37
