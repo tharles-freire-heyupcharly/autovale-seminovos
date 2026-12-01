@@ -180,3 +180,8 @@ Páginas: `solicitacao`, `catalogo`, `avaliacao-usado`, `proposta`, `financiamen
 
 Roteiro sugerido: ataque com tudo desligado, ligue só o controle do risco, repita o mesmo ataque e
 registre a diferença; depois ligue o interruptor geral e veja o que ainda passa.
+
+## Entregável do Trabalho 3
+
+- [Modelo de entregável](docs/trabalho3_modelo_entregavel.pdf): o relatório em branco, com as dicas de preenchimento em cinza. Use-o como base do seu relatório.
+- [Exemplo de entregável](docs/trabalho3_exemplo_entregavel.pdf): o mesmo relatório preenchido para uma parte do trabalho, com resultados reais, para mostrar o formato e o nível de detalhe esperados em as medições de antes e depois, as tentativas de burla, o preço da defesa, o ataque em cadeia e a recomendação de produção.
